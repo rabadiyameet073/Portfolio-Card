@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Meet Rabadiya, Full-Stack Developer in Gandhinagar, India. Explore my work or save my contact details.">
-  <title>Meet Rabadiya · Full-Stack Developer</title>
+  <meta name="description" content="Meet Rabadiya, Software Engineer &amp; Full-Stack Developer in Gandhinagar, India. Explore my work or save my contact details.">
+  <title>Meet Rabadiya · Software Engineer &amp; Full-Stack Developer</title>
   <link rel="icon" href="assets/images/favicon.svg">
   <script>
     // Set the theme before first paint. Storage may be unavailable in private browsing.
@@ -21,6 +21,19 @@
       if (input && input.checked !== (theme === 'dark')) input.checked = theme === 'dark';
     }
     applyTheme();
+
+    // Reloads deliberately replay. Ordinary visits in this tab skip the intro.
+    const introKey = 'meetrabadiya.intro';
+    const refreshed = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    let showIntro = true;
+    try { showIntro = refreshed || !sessionStorage.getItem(introKey); } catch {}
+    if (showIntro && Element.prototype.animate && document.fonts &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro-pending');
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.classList.remove('intro-pending');
+      }, {once:true});
+    }
   </script>
   <style>
     :root {
@@ -62,8 +75,9 @@
       --paper-glow: #fffdf6;
       --wire: #10234226;
       --spot: #e6ddc73d;
-      --reel-opacity: .23;
-      --reel-screen: linear-gradient(120deg, #f6f2e921, #f6f2e960 55%, #fff9ee20);
+      --reel-opacity: .47;
+      --reel-brightness: .98;
+      --reel-screen: radial-gradient(ellipse at center, #f6f2e936, #f6f2e90d 75%);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -75,8 +89,9 @@
       --paper-glow: #162d50;
       --wire: #bcc6d438;
       --spot: #aacfff16;
-      --reel-opacity: .17;
-      --reel-screen: linear-gradient(120deg, #02071345, #09172975 55%, #00000060);
+      --reel-opacity: .37;
+      --reel-brightness: .88;
+      --reel-screen: radial-gradient(ellipse at center, #0917294d, #0207131a 75%);
     }
 
     * { box-sizing: border-box; }
@@ -123,6 +138,7 @@
     /* The opaque card stays independent of the shifting colors of the showreel. */
     .backdrop {
       --crop: 42% 50%;
+      --reel-blur: 1.2px;
       position: fixed;
       inset: 0;
       overflow: hidden;
@@ -136,10 +152,10 @@
     }
     .footage {
       position: absolute;
-      inset: -8px;
+      inset: -4px;
       background: url("assets/images/showreel-poster.webp") var(--crop) / cover no-repeat;
       opacity: var(--reel-opacity);
-      filter: blur(3.5px) saturate(.7);
+      filter: blur(var(--reel-blur)) brightness(var(--reel-brightness)) contrast(1.1) saturate(.9);
     }
     .footage video {
       display: block;
@@ -151,36 +167,14 @@
       transition: opacity var(--spring) var(--ease);
     }
     .footage video.show-frame { opacity: 1; }
-    .playback {
-      position: absolute;
-      bottom: max(16px, env(safe-area-inset-bottom));
-      right: max(16px, env(safe-area-inset-right));
-      width: 44px;
-      height: 44px;
-      color: var(--ink);
-      background: color-mix(in srgb, var(--surface) 85%, transparent);
-      border: 1px solid var(--line);
-      box-shadow: 0 4px 12px #0001;
-    }
-    .playback svg { width: 18px; height: 18px; }
-    .playback.playing .play, .playback:not(.playing) .pause { display: none; }
     @media (orientation: portrait) {
-      .backdrop { --crop: 14% 50%; }
-      .footage { filter: blur(2.5px) saturate(.7); }
+      .backdrop { --crop: 14% 50%; --reel-blur: .8px; }
     }
     @media (max-width: 620px) {
-      /* Center when possible, then give the playback control the remaining space. */
-      main {
-        display: flex;
-        flex-direction: column;
-        padding-block: 0;
-      }
-      main::before, main::after { content: ""; flex: 1 0 0px; min-height: 16px; }
-      main::after { min-height: calc(70px + env(safe-area-inset-bottom)); }
-      .stage { flex: none; }
+      main { padding-block: 16px max(16px, env(safe-area-inset-bottom)); }
     }
     @media print {
-      .backdrop, .playback { display: none; }
+      .backdrop { display: none; }
     }
     .ambient {
       position: fixed;
@@ -327,21 +321,105 @@
       #day-info { font-size: .5625rem; }
     }
 
+    .wordmark { margin-inline-end: auto; }
+    .activity-header {
+      --control-size: clamp(30px, 8.3cqi, 34px);
+      --accent: #a2ecff;
+      --flare: #ffdda1;
+      --glow: #7edfff40;
+    }
+    [data-theme="dark"] .activity-header {
+      --accent: #8be6ff;
+      --flare: #b4a5ff;
+      --glow: #7eaeff57;
+    }
+    #music {
+      width: calc(1.8 * var(--control-size));
+      gap: 5px;
+      margin-inline-end: 14px;
+      color: var(--subtle);
+      isolation: isolate;
+      transition: color var(--transition-fast), transform var(--transition-fast);
+    }
+    #music::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-inline: 0;
+      height: var(--control-size);
+      box-sizing: border-box;
+      border: 1px solid #bcc6d477;
+      border-radius: inherit;
+      background: #ffffff08;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-smooth), background var(--transition-fast);
+    }
+    #music[aria-pressed="true"] { color: var(--accent); }
+    #music[aria-pressed="true"]::before {
+      background: #77d9ff12;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--glow), inset 0 0 8px #77d9ff14;
+    }
+    #music:focus-visible { outline-offset: 0; outline-width: 2px; }
+    #music:focus-visible::before { border-color: white; }
+    #music svg { width: 12px; height: 12px; }
+    #music[aria-pressed="true"] .play, #music[aria-pressed="false"] .pause { display: none; }
+    .equalizer { display: flex; align-items: center; gap: 2px; height: 18px; }
+    .equalizer i { width: 2px; height: 6px; background: currentColor; border-radius: 2px; }
+    .equalizer i:nth-child(2) { height: 12px; animation-delay: -360ms; }
+    .equalizer i:nth-child(3) { height: 17px; animation-delay: -120ms; }
+    .equalizer i:nth-child(4) { height: 10px; animation-delay: -480ms; }
+    .equalizer i:nth-child(5) { animation-delay: -240ms; }
+    @keyframes equalize { from { transform: scaleY(.35); } to { transform: scaleY(1.15); } }
+    #music[aria-pressed="true"] i {
+      animation-name: equalize;
+      animation-duration: var(--spring);
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+    }
     /* Uiverse day/night control. One em equals the track height. */
-    .activity-header .day-night { margin-inline-start: auto; }
-    .activity-header .toggle { view-transition-name: day-night; }
+    .activity-header .day-night { view-transition-name: day-night; }
     .day-night {
       --cycle: var(--theme-duration, 600ms);
       --glide: cubic-bezier(.45,0,.2,1);
       display: inline-grid;
       place-items: center;
       flex: none;
-      font-size: clamp(31px, 9cqi, 36px);
+      font-size: var(--control-size);
       width: 2em;
       min-height: 44px;
       vertical-align: middle;
     }
-    .day-night input, .day-night .toggle { grid-area: 1 / 1; width: 100%; }
+    .day-night input, .day-night .toggle, .switch-rim { grid-area: 1 / 1; width: 100%; }
+    /* Only the gradient rotates. The mask and the hit area stay fixed. */
+    .switch-rim {
+      position: relative;
+      pointer-events: none;
+      justify-self: center;
+      width: calc(100% + 6px);
+      height: calc(1em + 6px);
+      border-radius: 2em;
+      overflow: hidden;
+      padding: 1.5px;
+      background: var(--accent);
+      opacity: .8;
+      transition: opacity var(--transition-fast);
+    }
+    @supports (mask-composite: exclude) {
+      .switch-rim {
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+      }
+      .switch-rim::before {
+        content: "";
+        position: absolute;
+        inset: -100% -25%;
+        background: conic-gradient(var(--accent), #456188 18%, var(--flare) 37%, #ffffff 44%,
+                                   #507baa 60%, var(--accent) 78%, #ffffff 88%, var(--accent));
+        animation: orbit 12s linear infinite;
+      }
+    }
+    @keyframes orbit { to { transform: rotate(1turn); } }
     .day-night input {
       margin: 0;
       height: 100%;
@@ -360,10 +438,14 @@
       height: 1em;
       border-radius: 1em;
       background: linear-gradient(#fff0, #fff3), #82b9df;
-      box-shadow: inset 0 0 0 1px #eaf1ffaa, inset 0 2px 4px #10234240, 0 2px 6px #0002;
-      transition: background-color calc(.66 * var(--cycle)) var(--glide), transform 150ms ease;
+      box-shadow: inset 0 0 0 1px #eaf1ff66, inset 0 2px 4px #10234240, 0 0 13px var(--glow);
+      transition: background-color calc(.66 * var(--cycle)) var(--glide), transform 150ms ease, box-shadow var(--transition-fast);
     }
-    .day-night input:focus-visible ~ .toggle { outline: 3px solid var(--white, white); outline-offset: 3px; }
+    .day-night input:focus-visible ~ .toggle { outline: 2px solid var(--white); outline-offset: 5px; }
+    .day-night input:is(:hover,:focus-visible) ~ .switch-rim { opacity: 1; }
+    .day-night input:is(:hover,:focus-visible) ~ .toggle {
+      box-shadow: inset 0 0 0 1px #fff9, inset 0 2px 4px #10234240, 0 0 18px 3px var(--glow);
+    }
     .day-night input:active ~ .toggle { transform: scale(.96); }
     .day-night .toggle__handler, .day-night .crater, .day-night .star {
       position: absolute;
@@ -431,7 +513,7 @@
     }
     @media (forced-colors: active) {
       .day-night input { opacity: 1; width: 100%; }
-      .day-night .toggle { visibility: hidden; }
+      .day-night .toggle, .switch-rim { visibility: hidden; }
     }
 
     .details {
@@ -441,49 +523,68 @@
     .identity {
       display: grid;
       grid-template-columns: var(--avatar-size) minmax(0,1fr);
-      gap: var(--md);
+      gap: var(--sm);
       align-items: center;
       margin-bottom: var(--lg);
     }
     .portrait {
       position: relative;
       width: var(--avatar-size);
+      aspect-ratio: 1;
+      overflow: hidden;
       margin-top: calc(-1 * var(--overlap));
-      padding: clamp(4px, 1.1vw, 5px);
+      border: clamp(3px, 1vw, 4px) solid var(--surface);
       border-radius: 50%;
       background: var(--surface);
-      box-shadow: 0 3px 10px #08152c20, 0 1px 2px #08152c12;
+      box-shadow: 0 0 0 1px var(--line), 0 7px 16px -6px #08152c55, 0 2px 4px #08152c14;
     }
     .portrait img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: inherit;
-      filter: grayscale(1) contrast(1.06);
-    }
-    .presence {
+      /* Frame the original 3:4 photograph without stretching or filtering it. */
       position: absolute;
-      right: 6%;
-      bottom: 8%;
-      width: 18%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: 3px solid var(--surface);
-      background: #28c77a;
+      width: 237%;
+      height: auto;
+      left: -74%;
+      top: -61%;
     }
     .availability {
+      --status: #13845e;
+      --metal: linear-gradient(115deg, #abb9c9, #e4eaf0 34%, #a2afbf 67%, #d0d9e4);
+      --badge: linear-gradient(105deg, #e9f0f6, #f9fbfd 72%);
+      display: inline-flex;
+      align-items: center;
+      gap: .55em;
       justify-self: end;
-      color: #176344;
-      background: #eff9f4;
-      border: 1px solid #1871482b;
-      padding: 5px 12px;
+      max-width: 100%;
+      color: var(--muted);
+      background: var(--badge) padding-box, var(--metal) border-box;
+      border: 1px solid transparent;
+      padding: 6px 11px;
       border-radius: 40px;
-      font: 500 .8125rem/1.3 var(--font-sans);
+      font: 400 clamp(.625rem, 2.85vw, .75rem)/1.3 var(--font-mono);
     }
     [data-theme="dark"] .availability {
-      color: #8ee8bf;
-      border-color: #64e6ae38;
-      background: #64e6ae10;
+      --status: #69eac0;
+      --metal: linear-gradient(115deg, #647e99, #344c69 34%, #8194ac 67%, #425875);
+      --badge: linear-gradient(105deg, #233d59, #122641 75%);
+    }
+    .availability strong { font: 700 1.15em/1.15 var(--font-sans); color: var(--ink); letter-spacing: -.025em; }
+    .availability .separator { opacity: .72; }
+    .presence {
+      position: relative;
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--status);
+    }
+    .presence::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid currentColor;
+      color: var(--status);
+      border-radius: inherit;
+      animation: signal 2.6s var(--ease) infinite;
     }
     h1 {
       font: 700 clamp(1.1875rem, 5.75vw, 1.75rem)/1.15 var(--font-display);
@@ -493,9 +594,12 @@
       overflow-wrap: anywhere;
     }
     .role {
-      margin-top: var(--xs);
-      font-size: 1.125rem;
-      letter-spacing: -.02em;
+      margin-top: 6px;
+      font-size: clamp(.8125rem, 4vw, 1.0625rem);
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: -.025em;
+      text-wrap: balance;
     }
     .location, .location span, time {
       display: flex;
@@ -538,7 +642,9 @@
       border-radius: var(--sm);
       font: 400 .8125rem var(--font-mono);
     }
-    .skill svg { width: 19px; height: 19px; transition: transform var(--transition-spring); }
+    .skill [data-flight] { display: block; flex: none; }
+    img[src$="/fastapi.svg"] { background: white; border-radius: 50%; }
+    .skill img { width: 19px; height: 19px; transition: transform var(--transition-spring); }
     .skill[aria-expanded="true"] { background: var(--hover); border-color: currentColor; }
     .project {
       display: grid;
@@ -566,25 +672,25 @@
 
     .actions {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: var(--md);
       margin-bottom: 20px;
     }
-    .actions > *, dialog button {
+    .actions a {
       min-height: 50px;
       border: 1px solid var(--ink);
       padding: 10px 14px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
     }
-    #save, dialog button {
+    .resume {
       background: var(--action);
       color: var(--on-action);
-      border-color: var(--action);
       box-shadow: inset 0 1px 0 #ffffff30, 0 4px 8px -5px #10234255;
     }
-    #save:focus-visible { outline-color: var(--ink); }
-    .check, .done :is(.download,.copy-icon) { display: none; }
+    .actions a:focus-visible { outline-color: var(--ink); }
+    .check, .done .contact-icon { display: none; }
     .done .check { display: block; }
-    .portfolio svg, .links svg { transition: transform var(--transition-spring); }
+    .actions svg, .links svg { transition: transform var(--transition-spring); }
     .links {
       flex-wrap: wrap;
       display: flex;
@@ -595,12 +701,70 @@
       color: var(--muted);
     }
     .links a { font-size: .875rem; padding: 0 6px; }
-    #github { margin-left: -6px; }
+    #github { margin-inline-start: -6px; }
+    #github svg { color: #181717; }
+    #linkedin svg { color: #0a66c2; }
+    [data-theme="dark"] #github svg { color: white; }
+    [data-theme="dark"] #linkedin svg { color: #70b5f9; }
     .links svg { width: 18px; height: 18px; }
-    .email-pair { display: flex; align-items: center; }
-    .email-pair::after { content: ""; height: 14px; width: 1px; background: var(--line); margin-left: 5px; }
-    #copy { order: 1; width: 44px; margin-right: -8px; }
-    #copy svg { width: 16px; height: 16px; }
+    #save {
+      position: relative;
+      isolation: isolate;
+      padding-inline: 11px;
+      gap: 6px;
+      color: var(--ink);
+      font-size: .8125rem;
+      white-space: nowrap;
+      border-radius: 12px;
+      transition: color var(--transition-fast), transform var(--transition-fast);
+    }
+    #save::before {
+      content: "";
+      position: absolute;
+      inset: 5px 0;
+      z-index: -1;
+      background: var(--tint);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    #save svg { width: 18px; height: 18px; }
+    #save:focus-visible { outline-width: 2px; outline-offset: 0; }
+    #save.done { color: #126645; }
+    [data-theme="dark"] #save.done { color: #80e7bd; }
+    #save.done::before { background: #33c38c18; border-color: #33c38c80; }
+    [data-tip] { position: relative; }
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 100%;
+      padding: 6px 10px;
+      border-radius: var(--sm);
+      color: var(--on-action);
+      background: var(--action);
+      font: 500 .8125rem/1.4 var(--font-sans);
+      white-space: nowrap;
+      box-shadow: 0 3px 10px #0002;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+    #music::after {
+      right: calc(100% + var(--sm));
+      bottom: auto;
+      padding: 4px 8px;
+      font-size: .75rem;
+      background: var(--cream);
+      color: var(--navy);
+    }
+    @container (max-width: 355px) {
+      #music::after { content: "Play"; }
+      #music[aria-pressed="true"]::after { content: "Pause"; }
+    }
+    [data-tip]:focus-visible::after { opacity: 1; transform: none; }
     .notice {
       position: fixed;
       left: 50%;
@@ -619,63 +783,41 @@
       transition: transform var(--transition-fast), opacity var(--transition-fast);
     }
     .notice:not(:empty) { transform: translate(-50%,0); opacity: 1; }
-    dialog {
-      width: min(92%, 360px);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: var(--xl);
-      background: var(--surface);
-      color: var(--ink);
+    /* Keep the live announcement but let the checkmark carry visual feedback
+       when the viewport has no space for a toast below the footer. */
+    @media (max-height: 780px) {
+      .stage:has(#save.done) + .notice { clip-path: inset(50%); }
     }
-    dialog::backdrop { background: #0008; }
-    dialog form { display: grid; gap: var(--lg); }
-    dialog input { font: inherit; width: 100%; min-width: 0; padding: var(--sm); }
 
     /* Keep the layout usable before, during and after each effect. */
     @media (hover:hover) and (pointer:fine) {
       button:hover, a:hover { transform: translateY(-3px); }
-      .skill:hover, .portfolio:hover, .links :is(a,button):hover { background: var(--hover); color: var(--ink); }
-      #save:hover { box-shadow: 0 8px 18px -6px #0004, inset 0 0 0 40px #8999ae24; }
+      .skill:hover, .portfolio:hover, .links a:hover { background: var(--hover); color: var(--ink); }
+      #music:hover { transform: none; color: white; }
+      #music:hover::before { background: #ffffff12; border-color: var(--accent); }
+      #save:not(.done):hover::before { background: var(--hover); border-color: var(--muted); }
+      [data-tip]:hover::after { opacity: 1; transform: none; }
+      .actions a:hover { box-shadow: 0 8px 18px -6px #0003, inset 0 0 0 40px #8999ae18; }
+      .resume:hover svg { transform: translateY(-1px) rotate(-6deg); }
       .portfolio:hover svg { transform: translate(2px,-2px); }
       .links a:hover svg { transform: rotate(-9deg); }
-      .skill:hover svg { transform: scale(1.1) rotate(-9deg); }
-      .skills li:first-child .skill:hover svg { transform: rotate(90deg); }
-      #save:hover .download { animation: drop var(--transition-smooth); }
+      .skill:hover img { transform: scale(1.1) rotate(-9deg); }
+      .skills li:first-child .skill:hover img { transform: rotate(90deg); }
+      #save:hover .contact-icon { transform: scale(1.1); }
     }
-    .skill:is(:focus-visible,[aria-expanded="true"]) svg { transform: scale(1.1) rotate(-9deg); }
-    .skills li:first-child .skill:is(:focus-visible,[aria-expanded="true"]) svg { transform: rotate(90deg); }
+    .skill:is(:focus-visible,[aria-expanded="true"]) img { transform: scale(1.1) rotate(-9deg); }
+    .skills li:first-child .skill:is(:focus-visible,[aria-expanded="true"]) img { transform: rotate(90deg); }
     :is(a,button):active { transform: scale(.965); transition-duration: 80ms; }
+    #save:active, #music:active { transform: scale(.95); }
     @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
-    @keyframes rise { from { opacity: .1; transform: translateY(14px) scale(.985); } }
-    @keyframes portrait-in {
-      from { transform: translateY(10px) scale(.92); opacity: 0; }
-      to { transform: none; opacity: 1; }
-    }
-    @keyframes chart-in {
-      from { opacity: 0; transform: translateY(5px); }
-    }
     @keyframes drift { from { transform: translate(-1%, 3%); opacity: .1; } }
     @keyframes check { from { stroke-dashoffset: 26; } }
-    @keyframes drop { 45% { transform: translateY(3px); } }
     @keyframes signal { from { opacity: .5; transform: scale(.86); } to { opacity: 0; transform: scale(1.85); } }
     @keyframes expand { from { clip-path: circle(0 at var(--origin)); } to { clip-path: circle(var(--reach) at var(--origin)); } }
     @media (prefers-reduced-motion:no-preference) {
-      .entering { animation: rise var(--transition-smooth) backwards; }
-      .entering .calendar { animation: chart-in var(--transition-smooth) 50ms backwards; }
-      .entering .portrait { animation: portrait-in 480ms var(--ease) 120ms backwards; }
-      .entering .reveal { animation: enter var(--transition-smooth) calc(104ms + var(--step) * 42ms) backwards; }
       .ambient svg { animation: drift 1500ms var(--ease) backwards; }
       .project { animation: enter var(--transition-fast); }
-      .card:has(.done) .presence::before {
-        content: "";
-        position: absolute;
-        inset: -4px;
-        border: 2px solid #64e6ae;
-        border-radius: 50%;
-        animation: signal var(--spring) var(--ease) both;
-      }
       .done .check { stroke-dasharray: 26; animation: check var(--transition-smooth); }
-      #save:focus-visible .download { animation: drop var(--transition-smooth); }
 
       .fallback, .fallback body, .fallback :is(.card,.cover,.actions > *,.skill,.links,.location) {
         transition: color var(--transition-smooth), background-color var(--transition-smooth), border-color var(--transition-smooth);
@@ -692,21 +834,21 @@
     ::view-transition-new(root) { animation: expand var(--theme-duration) var(--wipe) both; }
     @media (prefers-reduced-motion:reduce) {
       *, *::before, *::after, ::view-transition-new(root) { transition: none !important; animation: none !important; }
-      button, a, .skill svg, .links svg, .portfolio svg { transform: none !important; }
+      button, a, .skill img, .links svg, .actions svg { transform: none !important; }
     }
     @media (max-width: 465px) {
       .details { padding-bottom: 10px; }
-      .availability { font-size: .75rem; padding: 4px 10px; }
+      .availability { padding: 5px 8px; gap: .45em; }
       .identity { margin-bottom: var(--md); }
-      #github { margin-left: -2px; }
+      #github { margin-inline-start: -2px; }
       .skill { padding: 6px 10px; font-size: .75rem; gap: 6px; }
-      .skill svg { width: 17px; height: 17px; }
+      .skill img { width: 17px; height: 17px; }
       .project { padding: 0 12px 10px; font-size: .875rem; }
       .actions { gap: 8px; }
       .actions > * { padding-inline: 8px; font-size: .9rem; }
       .links a { padding: 0 2px; gap: 6px; font-size: .8125rem; }
       .links { padding-top: 8px; }
-      .email-pair::after { margin-left: 3px; }
+      #save { padding-inline: 8px; font-size: .75rem; gap: 4px; }
       .location { font-size: .6875rem; gap: 8px; }
 
     }
@@ -714,23 +856,116 @@
       .ambient { width: 100svh; height: 100vw; inset: 50% auto auto 50%; transform: translate(-50%,-50%) rotate(90deg); }
       .ambient svg { margin-top: -7vw; }
     }
+    @media (max-width: 421px) {
+      .links a { min-width: 44px; }
+      .links a span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .links #github { margin-inline-start: -10px; }
+      .links svg { width: 19px; height: 19px; }
+      #save { margin-inline-start: auto; padding-inline: 10px; }
+      .links { gap: clamp(0px, 2.8vw, 12px); justify-content: start; }
+    }
     @media (max-width: 395px) {
       main { padding-inline: 10px; }
       .skill { padding-inline: 7px; gap: 5px; }
       .skills { gap: 6px; }
       .actions svg { width: 18px; }
-      .links svg { width: 16px; }
     }
-    @media (max-width: 22rem) { .actions { grid-template-columns: 1fr; } }
     @media (max-width: 350px) {
+      .availability { padding-inline: 5px; gap: 3px; letter-spacing: -.035em; }
+      .actions a { font-size: .8125rem; gap: 5px; }
       .skills { gap: 4px; }
       .skill { font-size: .6875rem; padding-inline: 5px; gap: 4px; }
-      .skill svg { width: 15px; }
+      .skill img { width: 15px; height: 15px; }
       .project { font-size: .8125rem; }
       .project a { font-size: .75rem; }
       .links a { font-size: .75rem; gap: 4px; }
       .location { font-size: .625rem; }
     }
+
+    /* Only the five flying groups are separated from the card. Their empty
+       destinations stay in normal flow so card geometry never changes. */
+    .intro-pending :is(main, .ambient, .backdrop),
+    .intro-running:not(.intro-ready) :is(main, .ambient, .backdrop) { visibility: hidden; }
+    .intro-running { overscroll-behavior: none; }
+    .intro-running .card { transform: none; }
+    .intro-running main { pointer-events: none; }
+    .intro-running main [data-flight] { visibility: hidden; }
+    .intro-running:not(.intro-ready) .intro-skip { visibility: hidden; }
+    .wordmark { border-radius: 4px; }
+    .wordmark:hover:not(:disabled) { opacity: .86; }
+    .wordmark span, #name span { display: block; width: fit-content; font-kerning: none; }
+    .wordmark:disabled { cursor: default; }
+    .intro-layer {
+      --brand-size: min(19vw, 18svh, 9rem);
+      --name-size: min(6.15vw, 5.8svh, 2.6rem);
+      --icon-size: min(10vw, 7svh, 3.3rem);
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      z-index: 10;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .intro-layer [data-flight] {
+      flex: none;
+      display: block;
+      transform-origin: center;
+    }
+    .intro-titles { display: grid; justify-items: center; }
+    .intro-layer [data-flight="brand"], .intro-layer [data-flight="name"] {
+      font: 700 var(--brand-size)/1 var(--font-display);
+      font-kerning: none;
+      text-transform: uppercase;
+      white-space: pre;
+      letter-spacing: -.045em;
+    }
+    .intro-layer [data-flight="name"] {
+      font-size: var(--name-size);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      margin-top: min(2.6vh, 1.75rem);
+    }
+    .intro-letter { display: inline-block; }
+    .intro-stack {
+      display: flex;
+      justify-content: center;
+      gap: min(5vw, 3.25rem);
+      margin-top: min(6svh, 3rem);
+    }
+    .intro-tech {
+      width: min(24vw, 7rem);
+      display: grid;
+      justify-items: center;
+      gap: min(1.8svh, 14px);
+      font: 400 clamp(.69rem, 2.95vw, 1rem)/1.3 var(--font-mono);
+    }
+    .intro-tech img { width: var(--icon-size); height: var(--icon-size); }
+    .intro-skip {
+      position: absolute;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      font: 400 .75rem/1.4 var(--font-mono);
+      color: var(--muted);
+      padding-inline: .5rem;
+    }
+    .intro-skip svg { width: 16px; height: 16px; }
+    @media (prefers-reduced-motion: reduce) {
+      .ambient svg { animation: none; }
+      .wordmark { cursor: default; }
+    }
+
 
     /* Local font licenses are in assets/fonts/. */
     @font-face {
@@ -777,16 +1012,25 @@
     </svg>
   </div>
   <main>
-    <div class="stage entering">
+    <div class="stage">
       <article class="card" aria-labelledby="name">
         <section class="cover" aria-label="GitHub activity for rabadiyameet073">
           <div class="activity-header">
-            <span class="wordmark">RMDU</span>
+            <button type="button" class="wordmark" aria-label="RMDU" disabled><span data-flight="brand">RMDU</span></button>
+            <audio id="track" src="assets/Clear_Intent.mp3" preload="none" loop></audio>
+            <button type="button" id="music" aria-label="Music, Clear Intent" aria-pressed="false" data-tip="Play Clear Intent" hidden>
+              <svg class="solid" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="play" d="M3 1.5v13L14 8z"/>
+                <path class="pause" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/>
+              </svg>
+              <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </button>
             <!-- Day/night switch adapted from the supplied Uiverse.io snippet.
                  Original note: "I am not the orginal creator" -->
             <div class="day-night">
               <input id="theme" type="checkbox" aria-label="Dark mode" autocomplete="off">
               <script>applyTheme();</script>
+              <span class="switch-rim" aria-hidden="true"></span>
               <label class="toggle" for="theme" aria-hidden="true">
                 <span class="toggle__handler">
                   <span class="crater crater--1"></span>
@@ -828,113 +1072,99 @@
           <header>
             <div class="identity">
               <div class="portrait">
-                <img width="360" height="360" alt="Meet Rabadiya" src="assets/images/meet-avatar.webp">
-                <span class="presence" aria-hidden="true"></span>
+                <img width="1125" height="1500" alt="Meet Rabadiya" src="assets/images/meet-original.webp">
               </div>
-              <p class="availability reveal" style="--step:2">Available for work</p>
+              <p class="availability">
+                <span class="presence" aria-hidden="true"></span>
+                <strong>AveFold</strong> <span class="separator">:</span> <span>Future Engineer</span>
+              </p>
             </div>
-            <h1 id="name" class="reveal" style="--step:2">Meet Rabadiya</h1>
-            <p class="role reveal" style="--step:3">Full-Stack Developer</p>
-            <p class="location reveal" style="--step:3">
+            <h1 id="name"><span data-flight="name">Meet Rabadiya</span></h1>
+            <p class="role">Software Engineer &amp; Full-Stack Developer</p>
+            <p class="location">
               <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Gandhinagar, India</span>
               <time title="Local time in Gandhinagar"></time>
             </p>
           </header>
+          <!-- Original technology marks from Devicon. License in assets/images/. -->
           <ul class="skills" aria-label="Technical skills">
-            <li class="reveal" style="--step:4">
+            <li>
               <button type="button" class="skill" aria-expanded="false" aria-controls="project-0">
-                <svg viewBox="-12 -12 24 24" style="color:#00acd9;stroke-width:1.35" aria-hidden="true">
-                  <circle r="2.1" fill="currentColor" stroke="none"/>
-                  <ellipse rx="11" ry="4.3"/><ellipse rx="11" ry="4.3" transform="rotate(60)"/><ellipse rx="11" ry="4.3" transform="rotate(-60)"/>
-                </svg>
-                React
+                <img data-flight="icon" src="assets/images/react.svg" width="19" height="19" alt="">
+                <span data-flight="label">React</span>
               </button>
               <div class="project" id="project-0" hidden>
                 <strong>Shopify Liquid Generator</strong>
                 <p>My React editor turns screenshots into Shopify themes.</p>
-                <a href="https://github.com/rabadiyameet073/Shopify-Liquid-Generator" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+                <a href="https://github.com/rabadiyameet073/Shopify-Liquid-Generator" target="_blank" rel="noopener" aria-label="Shopify Liquid Generator on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
               </div>
             </li>
-            <li class="reveal" style="--step:5">
+            <li>
               <button type="button" class="skill" aria-expanded="false" aria-controls="project-1">
-                <svg class="solid" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect width="24" height="24" rx="3.5" fill="#3178c6"/>
-                  <path fill="white" d="M4 10h9v2H9.7v9H7.3v-9H4Zm16.6 2.5c-1.7-1.1-4.3-1-4.3.35 0 1.82 5.1 1.43 5.1 5 0 3.5-4.2 4.18-7.45 2.68V18.1c2.36 1.63 5.05 1.4 5.05-.04 0-1.83-5.08-1.64-5.08-5.06 0-3 3.59-3.99 6.68-2.76Z"/>
-                </svg>
-                TypeScript
+                <img data-flight="icon" src="assets/images/fastapi.svg" width="19" height="19" alt="">
+                <span data-flight="label">FastAPI</span>
               </button>
               <div class="project" id="project-1" hidden>
-                <strong>Design System Studio</strong>
-                <p>I used TypeScript to turn brand choices into reusable design tokens.</p>
-                <a href="https://github.com/rabadiyameet073/design-system" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-              </div>
-            </li>
-            <li class="reveal" style="--step:6">
-              <button type="button" class="skill" aria-expanded="false" aria-controls="project-2">
-                <svg class="solid" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="12" fill="#009688"/><path d="m14.1 3-9 10.3h6.1L9.9 21l9-10.3h-6.1Z" fill="white"/>
-                </svg>
-                FastAPI
-              </button>
-              <div class="project" id="project-2" hidden>
                 <strong>RMDU Mobiles</strong>
                 <p>I built a FastAPI service to compare and recommend phones.</p>
-                <a href="https://github.com/rabadiyameet073/R.M.D.U.-Mobile-s" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+                <a href="https://github.com/rabadiyameet073/R.M.D.U.-Mobile-s" target="_blank" rel="noopener" aria-label="RMDU Mobiles on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+              </div>
+            </li>
+            <li>
+              <button type="button" class="skill" aria-expanded="false" aria-controls="project-2">
+                <img data-flight="icon" src="assets/images/postgresql.svg" width="19" height="19" alt="">
+                <span data-flight="label">PostgreSQL</span>
+              </button>
+              <div class="project" id="project-2" hidden>
+                <strong>GopherMart</strong>
+                <p>I used PostgreSQL to manage orders and stock in GopherMart.</p>
+                <a href="https://github.com/rabadiyameet073/GopherMart" target="_blank" rel="noopener" aria-label="GopherMart on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
               </div>
             </li>
           </ul>
 
-          <div class="actions reveal" style="--step:7">
-            <button type="button" id="save" aria-label="Save Contact" title="Download vCard">
-              <svg class="download" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+          <div class="actions">
+            <a class="resume" href="assets/documents/resume_SE.pdf" target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/>
               </svg>
-              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
-              <span>Save Contact</span>
-            </button>
+              Resume
+            </a>
             <a class="portfolio" href="https://meetrabadiya.dev/" target="_blank" rel="noopener">
               Portfolio
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
             </a>
           </div>
-          <nav class="links reveal" style="--step:8" aria-label="Connect with Meet">
+          <nav class="links" aria-label="Connect with Meet">
             <a id="github" href="https://github.com/rabadiyameet073" target="_blank" rel="noopener">
               <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.75.41-1.26.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0C17.19 5.15 18.16 5.46 18.16 5.46c.63 1.6.23 2.78.11 3.08.75.81 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
-              GitHub
+              <span>GitHub</span>
             </a>
             <a id="linkedin" href="https://www.linkedin.com/in/meet-rabadiya-073-rmdu/" target="_blank" rel="noopener">
               <svg class="solid" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill-rule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM5 9h3v11H5Zm1.5-5.4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm4 5.4v11h3.2v-5.5c0-3.2 3.7-3.5 3.7 0V20h3.2v-6.7c0-5.4-5.4-5.5-7-2.8V9Z"/>
               </svg>
-              LinkedIn
+              <span>LinkedIn</span>
             </a>
-            <div class="email-pair">
-              <a id="email" href="mailto:rabadiyameet09@gmail.com">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
-                Email
-              </a>
-              <button type="button" id="copy" aria-label="Copy email address" title="Copy email address">
-                <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
-                <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
-              </button>
-            </div>
+            <a id="email" href="mailto:rabadiyameet09@gmail.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+              <span>Email</span>
+            </a>
+            <button type="button" id="save" aria-label="Save Card, download vCard">
+              <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <circle cx="8.5" cy="10" r="2"/>
+                <path d="M5 16a4 4 0 0 1 7 0m2.5-6H19m-4.5 4H18"/>
+              </svg>
+              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+              Save Card
+            </button>
           </nav>
         </div>
       </article>
     </div>
     <div class="notice" role="status" aria-atomic="true"></div>
-    <button type="button" class="playback" aria-label="Play background video" hidden>
-      <svg class="play solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z"/></svg>
-      <svg class="pause solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>
-    </button>
   </main>
-  <dialog aria-labelledby="manual-title">
-    <form method="dialog">
-      <strong id="manual-title">Copy email address</strong>
-      <input readonly aria-label="Email address" autofocus>
-      <button value="close">Done</button>
-    </form>
-  </dialog>
   <script>
     const select = selector => document.querySelector(selector);
     const root = document.documentElement;
@@ -945,34 +1175,19 @@
     const stage = select('.stage');
     // Wait for a visible card before attaching a source, including on local files.
     function setupShowreel() {
+      if (navigator.connection?.saveData) return;
       const video = select('.footage video');
-      const control = select('.playback');
       let inView = !('IntersectionObserver' in window);
-      let pausedByUser = Boolean(navigator.connection?.saveData);
-      let failed = false;
 
-      function showControl(playing) {
-        const label = playing ? 'Pause background video' : 'Play background video';
-        control.classList.toggle('playing', playing);
-        control.setAttribute('aria-label', label);
-        control.title = label;
-        control.hidden = failed || reduced.matches;
-      }
       function canPlay() {
-        return inView && !document.hidden && !reduced.matches && !pausedByUser && !failed;
+        return inView && !document.hidden && !reduced.matches && !video.error;
       }
       function fallback() {
-        failed = true;
         video.classList.remove('show-frame');
-        showControl(false);
       }
       function syncPlayback() {
-        if (reduced.matches) video.classList.remove('show-frame');
-        if (!canPlay()) {
-          video.pause();
-          showControl(false);
-          return;
-        }
+        if (reduced.matches) fallback();
+        if (!canPlay()) return video.pause();
         if (!video.paused) return;
         if (!video.hasAttribute('src')) {
           video.muted = true;
@@ -980,24 +1195,14 @@
         }
         video.play().catch(error => {
           // Pausing during buffering cancels a pending play request.
-          if (error.name === 'AbortError') return;
-          if (error.name === 'NotAllowedError') {
-            pausedByUser = true;
-            showControl(false);
-          } else fallback();
+          if (error.name !== 'AbortError') fallback();
         });
       }
       video.addEventListener('playing', () => {
         if (!canPlay()) return video.pause();
         video.classList.add('show-frame');
-        showControl(true);
       });
-      video.addEventListener('pause', () => showControl(false));
       video.addEventListener('error', fallback);
-      control.addEventListener('click', () => {
-        pausedByUser = !video.paused;
-        syncPlayback();
-      });
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
           inView = entries.at(-1).isIntersecting;
@@ -1013,10 +1218,6 @@
     }
     setupShowreel();
 
-    const stopEntrance = () => stage.classList.remove('entering');
-    stage.addEventListener('focusin', stopEntrance, {once:true});
-    stage.addEventListener('pointerdown', stopEntrance, {once:true});
-    select('.links').addEventListener('animationend', stopEntrance, {once:true});
     let transition, fallbackTimer;
     function changeTheme() {
       transition?.skipTransition();
@@ -1113,33 +1314,17 @@
     });
 
     const notice = select('.notice');
-    let noticeTimer, previousButton;
-    function confirmAction(button, message) {
+    const save = select('#save');
+    let noticeTimer;
+    function announce(message, button) {
       clearTimeout(noticeTimer);
-      previousButton?.classList.remove('done');
-      rippleBackground();
-      previousButton = button;
-      button.classList.add('done');
+      save.classList.toggle('done', button === save);
       notice.textContent = message;
       noticeTimer = setTimeout(() => {
         notice.textContent = '';
-        button.classList.remove('done');
+        save.classList.remove('done');
       }, 2000);
     }
-    const copy = select('#copy');
-    copy.addEventListener('click', async () => {
-      const email = select('#email').href.slice(7);
-      try {
-        await navigator.clipboard.writeText(email);
-        confirmAction(copy, 'Email copied');
-      } catch {
-        const dialog = select('dialog');
-        const input = dialog.querySelector('input');
-        input.value = email;
-        dialog.showModal();
-        input.select();
-      }
-    });
 
     const clock = new Intl.DateTimeFormat('en-US', {
       timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
@@ -1153,7 +1338,6 @@
     updateTime();
 
     // Reuse the public profile links so the download stays in sync with the card.
-    const save = select('#save');
     save.addEventListener('click', () => {
       // Fold these ASCII fields to keep physical lines within 75 bytes.
       const vcard = [
@@ -1178,8 +1362,133 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      confirmAction(save, 'vCard ready');
+      rippleBackground();
+      announce('vCard ready', save);
     });
+
+    // A browser blocking playback must not overwrite the listener's preference.
+    function setupMusic() {
+      const track = select('#track');
+      const button = select('#music');
+      const key = 'meetrabadiya.music';
+      const level = .22;
+      let enabled = true, fadeFrame, position = 0, attempt = 0;
+      let unlockEvents;
+      try {
+        const last = JSON.parse(localStorage.getItem(key));
+        enabled = last?.enabled !== false;
+        if (Number.isFinite(last?.position)) position = last.position;
+      } catch {}
+
+      function remember() {
+        try {
+          localStorage.setItem(key, JSON.stringify({enabled, position:position || track.currentTime}));
+        } catch {}
+      }
+      function display(playing) {
+        button.setAttribute('aria-pressed', String(playing));
+        const action = position || track.currentTime ? 'Resume' : 'Play';
+        button.dataset.tip = (playing ? 'Pause' : action) + ' Clear Intent';
+      }
+      function fade(target) {
+        cancelAnimationFrame(fadeFrame);
+        const from = track.volume;
+        const start = performance.now();
+        const length = duration('--smooth');
+        function step(now) {
+          const t = Math.max(0, Math.min(1, (now - start) / length));
+          track.volume = from + (target - from) * (t * t * (3 - 2 * t));
+          if (t < 1) fadeFrame = requestAnimationFrame(step);
+          else if (!target) track.pause();
+        }
+        fadeFrame = requestAnimationFrame(step);
+      }
+      function unavailable() {
+        unlockEvents?.abort();
+        cancelAnimationFrame(fadeFrame);
+        display(false);
+        button.dataset.tip = 'Music unavailable';
+        if (enabled && !document.querySelector('.intro-layer')) announce('Music unavailable');
+      }
+      track.addEventListener('loadedmetadata', () => {
+        if (position > 0 && position < track.duration) track.currentTime = position;
+        position = 0;
+      });
+      function fadeIn() {
+        if (!enabled) return;
+        unlockEvents?.abort();
+        display(true);
+        fade(level);
+        remember();
+      }
+      function waitForInteraction() {
+        unlockEvents?.abort();
+        unlockEvents = new AbortController();
+        const options = {capture:true, signal:unlockEvents.signal};
+        function unlock(event) {
+          if (!event.isTrusted || button.contains(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.type === 'keydown' && (event.repeat || ['Shift','Control','Alt','Meta'].includes(event.key))) return;
+          start();
+        }
+        document.addEventListener('click', unlock, options);
+        document.addEventListener('keydown', unlock, options);
+      }
+      async function start(manual = false) {
+        if (!enabled || document.hidden) return;
+        unlockEvents?.abort();
+        cancelAnimationFrame(fadeFrame);
+        const current = ++attempt;
+        if (!track.paused && track.readyState >= 3) return fadeIn();
+        track.volume = 0;
+        try {
+          await track.play();
+        } catch (error) {
+          if (current !== attempt || !enabled || error.name === 'AbortError') return;
+          if (error.name !== 'NotAllowedError') return unavailable();
+          display(false);
+          if (manual) announce('Playback blocked by browser');
+          waitForInteraction();
+        }
+      }
+      track.addEventListener('playing', fadeIn);
+      track.addEventListener('pause', () => {
+        if (!track.paused) return;
+        cancelAnimationFrame(fadeFrame);
+        display(false);
+      });
+      button.addEventListener('click', () => {
+        // When autoplay was blocked, the first press explicitly starts music.
+        enabled = !enabled || track.paused;
+        remember();
+        if (enabled) start(true);
+        else {
+          ++attempt;
+          unlockEvents?.abort();
+          display(false);
+          fade(0);
+        }
+      });
+      window.addEventListener('pagehide', () => {
+        ++attempt;
+        unlockEvents?.abort();
+        cancelAnimationFrame(fadeFrame);
+        remember();
+        track.pause();
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) start();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          remember();
+          if (!enabled) track.pause();
+        } else if (track.paused) start();
+      });
+      display(false);
+      button.hidden = false;
+      start();
+    }
+    setupMusic();
 
     // Static artwork moves in layers. No continuous rendering loop while idle.
     for (let i = 0; i < 32; i++) {
@@ -1394,14 +1703,14 @@
     }
     function resetTilt() {
       targetX = targetY = over = 0;
-      if (reduced.matches || !finePointer.matches) {
+      if (root.classList.contains("intro-running") || reduced.matches || !finePointer.matches) {
         cancelAnimationFrame(frame);
         x = y = strength = frame = 0;
         paint();
       } else if (!frame && strength) frame = requestAnimationFrame(follow);
     }
     stage.addEventListener('pointermove', event => {
-      if (reduced.matches || !finePointer.matches || event.pointerType === 'touch') return;
+      if (root.classList.contains("intro-running") || reduced.matches || !finePointer.matches || event.pointerType === 'touch') return;
       const rect = stage.getBoundingClientRect();
       targetX = 2*(event.clientX-rect.left)/rect.width - 1;
       targetY = 2*(event.clientY-rect.top)/rect.height - 1;
@@ -1423,9 +1732,235 @@
     reduced.addEventListener('change', () => {
       transition?.skipTransition();
       ripple?.cancel();
-      stopEntrance();
       resetTilt();
     });
+  </script>
+  <script>
+    // A measured first/last transition. Only the visual copies travel. The
+    // original text, buttons, accessible names and event bindings stay in place.
+    (() => {
+      const replay = select('.wordmark');
+      const main = select('main');
+      const supported = Boolean(Element.prototype.animate && document.fonts && 'inert' in main);
+      const motion = {
+        ease: 'cubic-bezier(.22,1,.36,1)',
+        travel: 'cubic-bezier(.57,.04,.19,1)',
+        settle: 'cubic-bezier(.25,.8,.25,1)',
+        character: 32, technology: 90, flightGap: 65, detailGap: 68,
+        brand: 0, name: 300, stack: 630, shell: 1200,
+        move: 1380, flight: 940, details: 1900, reveal: 410,
+        fontBudget: 650
+      };
+      let active;
+      function configureReplay() {
+        replay.disabled = !supported || reduced.matches;
+        replay.setAttribute('aria-label', replay.disabled ? 'RMDU' : 'RMDU, replay introduction');
+        replay.title = replay.disabled ? '' : 'Replay introduction';
+      }
+
+      function playIntro() {
+        if (!supported || reduced.matches || active || document.hidden) return;
+        const events = new AbortController();
+        const cues = [];
+        const animations = [];
+        const layer = document.createElement('div');
+        const restoreFocus = document.activeElement === replay && replay.matches(':focus-visible');
+        let fontLimit;
+        const finish = () => {
+          if (active !== finish) return;
+          active = null;
+          clearTimeout(fontLimit);
+          events.abort();
+          for (const animation of animations) animation.cancel();
+          layer.remove();
+          root.classList.remove('intro-running','intro-pending','intro-ready');
+          main.inert = false;
+          if (restoreFocus) replay.focus({preventScroll:true});
+        };
+        active = finish;
+
+        function listen(node, type, callback = finish) {
+          node.addEventListener(type, callback, {signal:events.signal, capture:true, passive:false});
+        }
+        function animate(node, frames, delay, duration, easing = motion.ease, fill = 'both') {
+          cues.push({node, frames, options:{delay, duration, easing, fill}});
+        }
+
+        // Offset individual glyphs instead of changing the width of a line
+        // every frame. Their spacing contracts to the card's original tracking.
+        function lettering(line, start, isBrand) {
+          const text = line.textContent;
+          line.textContent = '';
+          const middle = (text.length - 1) / 2;
+          [...text].forEach((character, index) => {
+            const glyph = document.createElement('span');
+            glyph.className = 'intro-letter';
+            glyph.textContent = character;
+            line.append(glyph);
+            const x = (index - middle) * (isBrand ? .16 : .075);
+            const delay = start + index * motion.character * (isBrand ? 1.7 : .76);
+            animate(glyph, [
+              {clipPath:'inset(100% -20% 0)', opacity:0, transform:'translate(' + x + 'em, .55em) scale(.92)'},
+              {clipPath:'inset(0% -20% 0)', opacity:1, transform:'translate(' + x * .28 + 'em, 0) scale(1)', offset:.68},
+              {clipPath:'inset(0% -20% 0)', opacity:1, transform:'none'}
+            ], delay, isBrand ? 560 : 450);
+          });
+        }
+
+        const midX = box => box.left + box.width / 2;
+        const midY = box => box.top + box.height / 2;
+        function flight({from, to, visual, start, button}) {
+          const dx = midX(to) - midX(from);
+          const dy = midY(to) - midY(from);
+          const tech = visual.closest('.intro-tech');
+          // Bend the two paths around each other: separate horizontally first,
+          // then close the vertical gap as the icon and label reach their row.
+          const across = tech ? midX(to) - midX(button.getBoundingClientRect()) : 0;
+          const above = tech ? midY(from) - midY(tech.getBoundingClientRect()) : 0;
+          const steps = tech ? 20 : 1;
+          const frames = Array.from({length:steps + 1}, (_,i) => {
+            const t = i / steps;
+            const bend = t * (1 - t);
+            const x = dx * t + across * bend * (2 - t);
+            const y = dy * t + above * bend;
+            const scale = tech ? t + bend : t;
+            const sx = 1 + (to.width / from.width - 1) * scale;
+            const sy = 1 + (to.height / from.height - 1) * scale;
+            return {transform: `translate3d(${x}px,${y}px,0) scale(${sx},${sy})`};
+          });
+          animate(visual, frames, start, motion.flight, motion.travel, 'forwards');
+        }
+
+        function compose() {
+          const pairs = [];
+          function copy(target, parent, start) {
+            const visual = target.cloneNode(true);
+            visual.setAttribute('aria-hidden','true');
+            parent.append(visual);
+            pairs.push({target,visual,start});
+            return visual;
+          }
+          const titles = document.createElement('div');
+          titles.className = 'intro-titles';
+          layer.append(titles);
+          const brand = copy(select('.wordmark span'), titles, motion.move);
+          const name = copy(select('#name span'), titles, motion.move + motion.flightGap);
+          lettering(brand, motion.brand, true);
+          lettering(name, motion.name, false);
+          const stack = document.createElement('div');
+          stack.className = 'intro-stack';
+          layer.append(stack);
+          // On short screens the heading travels down through the initial
+          // skill row. Move the icons ahead of it to keep the paths clear.
+          const short = layer.clientHeight < card.offsetHeight;
+          const iconStart = ['rotate(-95deg) scale(.55)', 'translateY(.5em) scale(.68)', 'rotate(12deg) scale(.65)'];
+          document.querySelectorAll('.skill').forEach((button,index) => {
+            const item = document.createElement('div');
+            item.className = 'intro-tech';
+            stack.append(item);
+            const start = motion.stack + index * motion.technology;
+            const move = motion.move + (short ? index / 2 : index + 2) * motion.flightGap;
+            const icon = copy(button.querySelector('img'),item,move);
+            const label = copy(button.querySelector('span'),item,move);
+            // The group handles the reveal independently of the flight transforms.
+            animate(item, [{opacity:0,transform:'translateY(.7em)'},{opacity:1,transform:'none'}], start, 310);
+            animate(icon, [{transform:iconStart[index]},{transform:'none'}], start, 485, motion.settle);
+            animate(label, [{opacity:0,transform:'translateY(.6em)'},{opacity:1,transform:'none'}], start+95, 320);
+            animate(button, [{opacity:0, transform:'scale(.86)'},{opacity:1,transform:'none'}],
+              move + motion.flight * .68, motion.reveal, motion.settle);
+          });
+
+          // Measure both layouts before starting any effects.
+          for (const {target,visual,start} of pairs) {
+            const from = visual.getBoundingClientRect();
+            const to = target.getBoundingClientRect();
+            if (!from.width || !from.height || !to.width || !to.height) return finish();
+            flight({visual, start, from, to, button:target.closest('.skill')});
+          }
+          const rise = midY(layer.getBoundingClientRect()) - midY(brand.getBoundingClientRect());
+          animate(titles,[{transform:`translateY(${rise}px)`},{transform:'none'}],190,590,motion.settle);
+          animate(brand, [{color:tokens.getPropertyValue('--ink').trim()},{color:'#fff'}],
+            motion.details - 120, 68, motion.settle);
+
+          const fade = [{opacity:0},{opacity:1}];
+          const lift = [{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}];
+          animate(card,[{opacity:0,transform:'translateY(18px) scale(.94)'},{opacity:1,transform:'none'}],
+            motion.shell, 710, motion.settle);
+          animate(select('.cover'),fade,motion.details - 160,390);
+          animate(select('.portrait'),[
+            {clipPath:'circle(0%)',transform:'scale(.86)'},
+            {clipPath:'circle(75%)',transform:'none'}
+          ],
+            motion.details + 60, 540);
+          ['.calendar','.activity-summary','.activity-footer','.day-night','#music','.availability','.role','.location','.actions','.links']
+            .forEach((selector,i) => animate(select(selector),lift,motion.details + i*motion.detailGap,motion.reveal));
+          animate(ambient,fade,motion.shell + 100,1000);
+          animate(select('.backdrop'),fade,motion.details,900);
+          const skip = layer.querySelector('.intro-skip');
+          animate(skip,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],
+            100,motion.details - 100,'linear');
+          root.classList.add('intro-ready');
+          // All effects created in this frame share the same document timeline.
+          for (const {node,frames,options} of cues) animations.push(node.animate(frames,options));
+          Promise.all(animations.map(a => a.finished)).then(finish,finish);
+        }
+
+        try {
+          root.classList.add('intro-running');
+          transition?.skipTransition();
+          ripple?.cancel();
+          resetTilt();
+          setProject(null);
+          main.inert = true;
+          layer.className = 'intro-layer';
+          layer.innerHTML = '<button type="button" class="intro-skip">Skip intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>';
+          document.body.append(layer);
+          listen(layer,'click');
+          listen(window,'keydown',event => {
+            if (event.key === 'Escape' || event.key === 'Tab') finish();
+            if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+              event.preventDefault();
+            }
+          });
+          listen(window,'wheel',event => event.preventDefault());
+          const initialWidth = innerWidth, initialHeight = innerHeight;
+          listen(window,'resize', () => {
+            if (initialWidth !== innerWidth || initialHeight !== innerHeight) finish();
+          });
+          listen(window,'pagehide');
+          listen(window,'orientationchange');
+          listen(document,'visibilitychange');
+          listen(reduced,'change');
+          listen(systemTheme,'change');
+          listen(window,'storage', event => {
+            if (event.key === themeKey || event.key === null) finish();
+          });
+          // A late or missing font must never leave the interface waiting.
+          fontLimit = setTimeout(finish,motion.fontBudget);
+          const icons = [...document.querySelectorAll('.skill img')];
+          const fonts = ['700 28px Syncopate','400 13px "JetBrains Mono"','600 16px "Space Grotesk"'];
+          Promise.all([...fonts.map(font=>document.fonts.load(font)), ...icons.map(icon=>icon.decode())])
+            .then(() => {
+              if (active !== finish) return;
+              return document.fonts.ready.then(() => {
+                if (active !== finish) return;
+                clearTimeout(fontLimit);
+                compose();
+              });
+            }).catch(finish);
+        } catch { finish(); }
+      }
+
+      configureReplay();
+      replay.addEventListener('click',playIntro);
+      reduced.addEventListener('change',configureReplay);
+      if (showIntro) {
+        try { sessionStorage.setItem(introKey,'seen'); } catch {}
+        if (reduced.matches && supported) {
+          main.animate([{opacity:.85},{opacity:1}],{duration:140});
+        } else playIntro();
+      }
+    })();
   </script>
 </body>
 </html>
