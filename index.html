@@ -72,11 +72,12 @@
       document.documentElement.classList.add('restoring');
       setTimeout(()=>document.documentElement.classList.remove('restoring'),3500);
     }
-    let choice;
-    try { choice = localStorage.getItem(themeKey); } catch {}
+    let choice='light';
+    try {
+      choice=(restoring && localStorage.getItem(studioKey+'.theme')) || localStorage.getItem(themeKey) || 'light';
+    } catch {}
     function applyTheme() {
-      const theme = choice === 'light' || choice === 'dark'
-        ? choice : systemTheme.matches ? 'dark' : 'light';
+      const theme = choice==='dark' || (choice==='system' && systemTheme.matches) ? 'dark' : 'light';
       document.documentElement.dataset.theme = theme;
       themeColor.content = theme === 'dark' ? '#000000' : '#F6F2E9';
       const input = document.getElementById('theme');
@@ -1343,14 +1344,13 @@
       margin:0 0 0 auto; width:var(--panel-width); max-width:100%;
       height:100dvh; max-height:100dvh; overflow:hidden; border:0; border-left:1px solid var(--line);
     }
-    #editor[open] { display:flex; flex-direction:column; animation:drawer-in var(--transition-smooth) }
+    #editor[open] { display:flex; flex-direction:column }
     #editor::backdrop { background:#08183018 }
-    @keyframes drawer-in { from { transform:translateX(100%); opacity:.5 } }
     @keyframes sheet-in { from { transform:translateY(50%); opacity:.4 } }
     .editing main { padding-right:calc(var(--panel-width) + 16px) }
     .editing .stage,.editing .card { transform:none !important }
     .editing .notice { display:none }
-    .panel-head,.panel-foot,.edit-row { display:flex; gap:8px; align-items:center }
+    .panel-head,.panel-foot { display:flex; gap:8px; align-items:center }
     .panel-head { padding:22px 22px 14px; justify-content:space-between }
     .panel-head small,.group-title {
       display:block; font:400 .68rem/1.6 var(--font-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)
@@ -1361,7 +1361,7 @@
     #sections button { flex:auto; min-height:36px; font-size:.81rem; padding:0 6px }
     #sections [aria-pressed=true] { background:var(--action); color:var(--on-action) }
     #fields { flex:1; overflow:auto; overscroll-behavior:contain; padding:18px 24px 28px; scrollbar-width:thin }
-    .field-set { display:grid; gap:15px; animation:sheet-in var(--transition-fast) }
+    .field-set { display:grid; gap:15px }
     .field-set h3:not(:first-child) { border-top:1px solid var(--line); padding-top:16px; margin-top:6px }
     .field-set label,.upload { font-size:.8125rem; font-weight:600; display:grid; gap:6px; min-width:0 }
     .field-set :is(input,select):not([type=checkbox],[type=range],[type=file]) {
@@ -1369,15 +1369,12 @@
       border-radius:9px; padding:10px 12px; width:100%; min-width:0; height:44px;
     }
     .field-set select option { background:var(--surface); color:var(--ink) }
-    .field-set input::placeholder { color:var(--muted); opacity:.84 }
     .field-set .check-field { display:flex; align-items:center; gap:9px; min-height:36px }
     .field-set input[type=checkbox] { width:18px; height:18px; margin:0 }
     .field-set input[type=range] { width:100%; min-width:0 }
     .field-set input { accent-color:var(--ink) }
     .field-set output { color:var(--muted); font:400 .75rem var(--font-mono); float:right }
-    .field-set .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px }
-    .edit-row > input,.edit-row > label { flex:1; min-width:0 }
-    .edit-row button { padding:0 8px; min-width:35px; border:1px solid var(--line) }
+    .field-set .duo { display:grid; gap:10px }
     .edit-block { display:grid; gap:10px; padding:12px; background:var(--tint); border:1px solid var(--line); border-radius:12px }
     .upload { position:relative; border:1px dashed var(--muted); padding:10px; border-radius:10px; cursor:pointer; text-align:center }
     .upload:focus-within { outline:2px solid var(--ink) }
@@ -1394,7 +1391,6 @@
     #options[open] { animation:sheet-in var(--transition-fast) }
     @media(max-width:850px) {
       #editor { margin:auto 0 0; width:100%; height:76dvh; border:0; border-radius:22px 22px 0 0 }
-      #editor[open] { animation:sheet-in var(--transition-smooth) }
       .editing main { padding-right:16px; padding-top:10px; align-items:start; min-height:0 }
       .editing .stage { transform:scale(.7)!important; transform-origin:top }
       #preview { display:flex; margin-left:auto }
@@ -1445,6 +1441,155 @@
     #editor .panel-foot { flex:none }
     #editor .panel-head { flex:none }
     @media(max-height:470px) and (max-width:850px) { #editor:not(.peek) { height:100dvh } }
+
+    /* Studio surfaces, motion and field states */
+    :root { --danger:#b32439; --studio-focus:#305a9b; --studio-ease:cubic-bezier(.2,.78,.22,1) }
+    :root[data-theme="dark"] { --danger:#ff9caa; --studio-focus:#99caff }
+    .custom .footage { background-image:none }
+    .studio-background {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+      object-position:center; transition:opacity var(--transition-smooth)
+    }
+    .footage:has(.show-frame) .studio-background { opacity:0 }
+    #editor { overscroll-behavior:contain; height:var(--studio-height,100dvh); top:var(--studio-top,0px); bottom:auto }
+    #editor::backdrop { animation:studio-dim var(--transition-smooth) }
+    #editor.leaving::backdrop { opacity:0; transition:opacity var(--transition-fast); animation:none }
+    #editor.leaving { pointer-events:none }
+    @keyframes studio-dim { from { background:transparent } }
+    #editor .panel-head { padding-block:20px 15px }
+    .panel-head small { color:var(--muted); margin-bottom:3px; letter-spacing:.14em }
+    #editor .panel-foot { box-shadow:0 -6px 18px #00143305 }
+    #editor .panel-foot button { border-radius:12px; padding-inline:16px }
+    #editor .panel-foot .primary { min-width:100px }
+    #editor button {
+      transition:background-color var(--transition-fast), color var(--transition-fast),
+                 border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    #editor button:active:not(:disabled) { transform:scale(.955) }
+    #sections { position:relative; isolation:isolate; flex:none }
+    #sections button { flex:1 1 0; position:relative; padding-inline:0; background:none }
+    #sections button[aria-pressed=false]:hover { background:var(--hover) }
+    #sections::before {
+      content:""; position:absolute; z-index:-1; top:2px; left:0; height:36px; border-radius:10px;
+      width:var(--tab-width); transform:translateX(var(--tab-x)); background:var(--action);
+    }
+    #sections.ready::before { transition:transform var(--smooth) var(--studio-ease) }
+    #fields { scrollbar-gutter:stable; scroll-padding-block:16px; min-height:0; overflow-x:hidden }
+    .field-set { grid-template-columns:minmax(0,1fr); gap:16px }
+    .field-set .duo { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .field-set h3 { display:flex; align-items:center; gap:8px }
+    .field-set :is(input,select) {
+      transition:border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast)
+    }
+    .field-set input::placeholder { color:var(--muted); opacity:1 }
+    .field-set :is(input,select):not([type=checkbox],[type=range],[type=file]):focus {
+      outline:0; background:var(--surface); border-color:var(--studio-focus);
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--studio-focus) 15%,transparent)
+    }
+    .field-set input[type=range] { cursor:pointer; margin:3px 0; height:20px; accent-color:var(--studio-focus) }
+    .field-set input[type=range]:active { filter:brightness(1.14) }
+    .field-set :is(select,input[type=color],input[type=checkbox]) { cursor:pointer }
+    .field-set .edit-block { min-width:0; grid-template-columns:minmax(0,1fr); padding:14px; gap:12px }
+    .file-field, .skill-control { min-width:0 }
+    .row-actions { display:flex; align-items:center; justify-content:space-between; gap:3px }
+    .row-actions label { margin-right:auto; font-size:.8rem }
+    .field-set .row-actions button { padding:0; width:34px; min-height:32px; border:1px solid var(--line); border-radius:9px }
+    .field-set .row-actions button:disabled { opacity:.32 }
+    .row-actions svg,.danger-button svg { width:16px; height:16px }
+    #editor .danger-button { border:1px solid color-mix(in srgb,var(--danger) 45%,transparent); color:var(--danger) }
+    #editor .danger-button:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--danger) 10%,transparent); border-color:var(--danger) }
+    #editor .danger-button:hover svg { transform:rotate(-7deg) }
+    .danger-button svg { transition:transform var(--transition-fast) }
+    #editor .add-row { color:var(--studio-focus); border:1px dashed var(--line); gap:6px }
+    .skill-control { position:relative }
+    .skill-control > img,.skill-control > svg { width:20px; height:20px; position:absolute; top:12px; pointer-events:none }
+    .skill-control > img { left:12px; object-fit:contain }
+    .skill-control > svg { right:12px; color:var(--muted); transition:transform var(--transition-fast) }
+    .skill-control:has([aria-expanded=true]) > svg { transform:rotate(180deg) }
+    .field-set .skill-control input[role=combobox] { padding-inline:42px 38px }
+    .tech-list {
+      position:fixed; z-index:4; padding:5px; border:1px solid var(--line); background:var(--surface);
+      box-shadow:0 12px 32px #04193126; border-radius:12px; overflow:auto; overscroll-behavior:contain;
+      scrollbar-width:thin; font-size:.91rem;
+    }
+    .tech-list [role=option] { display:flex; align-items:center; gap:10px; padding:9px 10px; min-height:42px; cursor:pointer; border-radius:8px; overflow-wrap:anywhere }
+    .tech-list img { width:22px; height:22px; object-fit:contain; flex:none }
+    .tech-list [aria-selected=true] { background:color-mix(in srgb,var(--studio-focus) 13%,transparent) }
+    .tech-list .hint { padding:8px }
+    [data-theme=dark] #editor img.mono { filter:invert(1) }
+    .field-set summary { min-height:30px; display:flex; align-items:center; gap:6px; font-weight:500 }
+    .field-set summary::-webkit-details-marker { display:none }
+    .field-set summary svg { width:14px; height:14px; transition:transform var(--transition-fast) }
+    .field-set details[open] summary svg { transform:rotate(180deg) }
+    .file-field { display:grid; gap:9px; font-size:.83rem }
+    .file-field > strong { font-weight:600 }
+    .file-row { display:flex; align-items:center; gap:9px; min-width:0 }
+    .file-row .upload {
+      flex:1; min-width:0; display:flex; align-items:center; justify-content:flex-start; gap:11px; text-align:left;
+      padding:10px; min-height:64px; border:1px dashed var(--line); background:var(--surface);
+      transition:background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast)
+    }
+    .file-row .upload:is(:hover,:focus-within) { outline:none; background:var(--hover); border-color:var(--studio-focus) }
+    .upload .thumb { width:42px; height:42px; flex:none; border-radius:9px; overflow:hidden; background:var(--tint); display:grid; place-items:center; color:var(--studio-focus) }
+    .upload .thumb img,.upload .thumb video { width:100%; height:100%; object-fit:cover; min-height:0 }
+    .upload small { display:block; font-size:.72rem; line-height:1.4; color:var(--muted); font-weight:400; margin-top:3px }
+    .file-row button { width:38px; min-height:38px; padding:0 }
+    .file-field[aria-busy=true] .upload { opacity:.65; cursor:progress }
+    #editor [aria-invalid=true]:not([type=file]), .file-row:has([aria-invalid=true]) .upload {
+      border-color:var(--danger)!important; box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 12%,transparent)
+    }
+    .issue,#edit-status.problem,#menu-info.problem {
+      color:var(--danger); font-size:.79rem; font-weight:500; line-height:1.45; display:flex; gap:6px; align-items:flex-start;
+    }
+    .issue svg,.problem svg { width:16px; height:16px; flex:none; margin-top:1px }
+    .issue { margin:1px 0 }
+    .field-set details::details-content {
+      transition:opacity var(--transition-fast),content-visibility var(--fast) allow-discrete;
+      opacity:0;
+    }
+    .field-set details[open]::details-content { opacity:1 }
+    .issue button { margin-left:auto; padding:0 4px; min-height:24px; font:inherit; text-decoration:underline; color:inherit }
+    .row-actions strong { margin-right:auto; font-size:.8rem }
+    .field-set .add-row { display:flex; justify-content:center; align-items:center }
+    .field-set .add-row svg { width:16px; height:16px }
+    #fields ::selection { background:var(--studio-focus); color:var(--surface) }
+    .tech-list [role=option]:hover { background:var(--hover) }
+    .field-set .row-actions button:not(:disabled):hover { background:var(--surface) }
+    .field-set .row-actions .danger-button:not(:disabled):hover { background:color-mix(in srgb,var(--danger) 10%,transparent) }
+    .field-set input[type=range]::-webkit-slider-thumb { transition:transform var(--transition-fast) }
+    .field-set input[type=range]:active::-webkit-slider-thumb { transform:scale(1.12) }
+    .field-set .control { min-width:0; display:grid; gap:4px; align-content:start }
+    .field-set .duo { align-items:start }
+    .field-set .file-field { grid-template-columns:minmax(0,1fr) }
+    .field-set .file-field > strong:has(+.control) { display:none }
+    .field-set h3 + .file-field[data-upload=audio] > strong { display:none }
+    .field-set .file-field .upload:active { transform:scale(.99) }
+    #edit-status { max-height:15dvh; overflow:auto; flex:none }
+    #edit-status:empty { display:none }
+    .field-set button:focus-visible,.upload:focus-within { outline-offset:2px }
+    .field-set .hint { line-height:1.5 }
+    .field-set .check-field { cursor:pointer }
+    @media(max-width:850px) {
+      #editor { top:auto; bottom:var(--keyboard-bottom,0px); height:min(76dvh,var(--studio-height,100dvh)) }
+      #editor.keyboard { height:var(--studio-height,100dvh) }
+      #editor .panel-head { padding:12px 14px 10px }
+      #editor .panel-foot button { padding-inline:11px }
+      #editor .panel-foot .primary { min-width:80px }
+      #fields { scrollbar-gutter:auto }
+      .field-set .edit-block { padding:11px }
+    }
+    @media(max-height:470px) and (max-width:850px) { #editor:not(.peek) { height:var(--studio-height,100dvh) } }
+    @media(max-height:510px) {
+      #editor .panel-head small { display:none }
+      #editor .panel-head, #editor .panel-foot { padding-block:5px }
+      #sections { padding-bottom:6px }
+    }
+    #editor.keyboard.peek { height:74px }
+    #editor.keyboard .panel-head small { display:none }
+    #editor.keyboard .panel-head,#editor.keyboard .panel-foot { padding-block:5px }
+    #editor.keyboard #sections { padding-bottom:5px }
+    @media(prefers-reduced-motion:reduce) { #editor::backdrop { animation:none } }
+
   </style>
 </head>
 <body>
@@ -1662,35 +1807,36 @@
       skills:[...document.querySelectorAll('.skill span')].map(node=>({name:node.textContent,icon:''})),
       github:select('#github').pathname.slice(1), activity:true, email:select('#email').href.slice(7),
       phone:'+916355692613', linkedin:select('#linkedin').href, portfolio:select('.portfolio').href,
-      resume:select('.resume').getAttribute('href'), socials:[], theme:'system', accent:'#102342',
-      video:select('video').dataset.src, background:select('video').getAttribute('poster'),
+      resume:select('.resume').getAttribute('href'), socials:[], theme:'light', accent:'#102342',
+      still:false, video:select('video').dataset.src, background:select('video').getAttribute('poster'),
       opacity:47, blur:1.2, brightness:98, overlay:20,
       audio:select('#track').getAttribute('src'), playing:true, volume:22, intro:true
     });
-    const clone = value => JSON.parse(JSON.stringify(value));
+    const copyRows=rows=>rows.map(row=>({...row}));
+    const clone=p=>({...p,skills:copyRows(p.skills),socials:copyRows(p.socials)});
     const fresh = () => ({
       name:'', short:'', initials:'', mark:'', title:'', designation:'', photo:'', zoom:1,x:50,y:50,
       city:'', region:'', country:'', zone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      org:'', badge:'', commitBadge:false, status:'', skills:clone(defaults.skills), github:'', activity:true, email:'', phone:'',
-      linkedin:'', portfolio:'', resume:'', socials:[], theme:choice || 'system', accent:'#102342',
-      video:'', background:'', opacity:75, blur:0, brightness:100, overlay:15,
+      org:'', badge:'', commitBadge:false, status:'', skills:copyRows(defaults.skills), github:'', activity:true, email:'', phone:'',
+      linkedin:'', portfolio:'', resume:'', socials:[], theme:choice, accent:'#102342',
+      still:false, video:'', background:'', opacity:75, blur:0, brightness:100, overlay:15,
       audio:'', playing:false, volume:22, intro:true
     });
     const limits = {name:90, short:30, initials:4, mark:10, title:110, designation:80, city:60, region:50,
       country:55, zone:80, org:40, badge:55, github:120, email:180, phone:32};
     const ranges = {x:[0,100], y:[0,100], zoom:[1,4], opacity:[0,100], brightness:[10,160],
       overlay:[0,100], blur:[0,18], volume:[0,100]};
-    const choices = {theme:['system','light','dark'], status:['','Available','Busy','Away']};
+    const choices = {theme:['light','dark','system'], status:['','Available','Busy','Away']};
     const types = {photo:'image',background:'image',resume:'pdf',video:'video',audio:'audio',icon:'image'};
     const formats = {image:['image/png','image/jpeg','image/webp'], pdf:['application/pdf'],
       video:['video/mp4','video/webm'], audio:['audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/webm']};
     const maxMB = {photo:5, icon:1, background:8, resume:10, video:30, audio:12};
     const clean = (str,length=2048) => typeof str==='string' && str.length<=length && !/[\u0000-\u001f\u007f]/.test(str);
     function web(value) {
-      if (!clean(value) || !/^https:\/\//i.test(value)) return '';
+      if (!clean(value) || !/^https?:\/\/[^\s/]/i.test(value) || /\s/.test(value)) return '';
       try {
         const u = new URL(value);
-        return !u.username && !u.password && u.protocol==='https:' ? u.href : '';
+        return !u.username && !u.password && ['http:','https:'].includes(u.protocol) ? u.href : '';
       } catch { return ''; }
     }
     function githubUser(value) {
@@ -1735,7 +1881,7 @@
       const p = fresh();
       if (!candidate || typeof candidate!=='object' || Array.isArray(candidate)) error('Invalid profile.');
       for (const key of Object.keys(p)) {
-        if (key==='commitBadge' && !Object.hasOwn(candidate,key)) continue; // Earlier saved cards
+        if (['still','commitBadge'].includes(key) && !Object.hasOwn(candidate,key)) continue; // Earlier saved cards
         const v = candidate[key];
         if (typeof v!==typeof p[key]) error('Missing or invalid field: '+key);
         if (key==='skills' || key==='socials') {
@@ -1758,13 +1904,14 @@
         if (typeof v==='string') {
           if (types[key] && v.startsWith('data:')) checkData(v,key);
           else if (!clean(v,limits[key])) error('Invalid or long field: '+key);
-          else if (types[key] && v && !source(v,key)) error('Use a valid HTTPS URL or upload for '+key+'.');
+          else if (types[key] && v && !(key==='audio' && v===defaults.audio) && !source(v,key)) error('Use a valid HTTPS URL or upload for '+key+'.');
           else if (['linkedin','portfolio'].includes(key) && v && !web(v)) error('Use an HTTPS address for '+key+'.');
         }
         if (ranges[key] && (!Number.isFinite(v) || v<ranges[key][0] || v>ranges[key][1])) error('Invalid '+key+'.');
         if (choices[key] && !choices[key].includes(v)) error('Invalid '+key+'.');
         p[key]=typeof v==='string' ? v.trim() : v;
       }
+      if(new Set(p.skills.map(s=>skillID(s.name))).size!==p.skills.length) error('Choose distinct skills.');
       if (!p.name) error('Enter your full name in Profile.');
       if (p.github && !githubUser(p.github)) error('Check the GitHub username or profile URL.');
       if (p.email && !/^[^\s@?#:]+@[^\s@?#:]+\.[^\s@?#:]+$/.test(p.email)) error('Check your email address.');
@@ -1774,6 +1921,7 @@
       return p;
     }
     let applied=null, draft=null, saved=null, lastTheme=choice;
+    let beginMusicEdit, finishMusicEdit;
     let renderActivity, updateVideo, updateMusic, refreshReplay, updateTime;
     const profile = () => draft || applied || defaults;
     const cardName = p => p.name.trim() || p.short.trim() || 'Your name';
@@ -1797,10 +1945,33 @@
       });
     }
 
-    const builtinSkills = new Set('javascript typescript python html5 css3 nodejs vuejs vitejs svelte nextjs java mysql mongodb redis docker kubernetes git go rust cplusplus csharp flutter kotlin swift figma tailwindcss django linux firebase graphql express php dotnetcore amazonwebservices react fastapi postgresql'.split(' '));
+    // Display names and bundled Devicon marks. Spring Boot uses the Simple Icons SVG.
+    const technologies = {
+      react:'React',nextjs:'Next.js',vuejs:'Vue.js',angular:'Angular',tailwindcss:'Tailwind CSS',
+      nodejs:'Node.js',express:'Express.js',fastapi:'FastAPI',django:'Django',springboot:'Spring Boot',
+      postgresql:'PostgreSQL',mysql:'MySQL',mongodb:'MongoDB',docker:'Docker',git:'Git',
+      javascript:'JavaScript',typescript:'TypeScript',python:'Python',java:'Java',cplusplus:'C++',
+      html5:'HTML5',css3:'CSS3',vitejs:'Vite',svelte:'Svelte',redis:'Redis',kubernetes:'Kubernetes',
+      go:'Go',rust:'Rust',csharp:'C#',flutter:'Flutter',kotlin:'Kotlin',swift:'Swift',figma:'Figma',
+      linux:'Linux',firebase:'Firebase',graphql:'GraphQL',php:'PHP',dotnetcore:'.NET Core',amazonwebservices:'AWS'
+    };
+    const builtinSkills = new Set(Object.keys(technologies));
     const aliases = new Map(Object.entries({js:'javascript',ts:'typescript',reactjs:'react',vue:'vuejs',
       node:'nodejs',postgres:'postgresql',html:'html5',css:'css3',next:'nextjs',py:'python',golang:'go',
-      'c++':'cplusplus','c#':'csharp',net:'dotnetcore',aws:'amazonwebservices',tailwind:'tailwindcss',vite:'vitejs'}));
+      'c++':'cplusplus','c#':'csharp',net:'dotnetcore',aws:'amazonwebservices',tailwind:'tailwindcss',
+      vite:'vitejs',expressjs:'express',netcore:'dotnetcore',angularjs:'angular'}));
+    function skillID(name) {
+      const id=name.trim().toLowerCase().replace(/[.\s-]/g,'');
+      return aliases.get(id)||id;
+    }
+    function skillImage(name) {
+      const slug=skillID(name), img=new Image();
+      img.alt='';
+      if (['express','rust','nextjs','linux'].includes(slug)) img.className='mono';
+      img.src=builtinSkills.has(slug)?'assets/images/'+slug+'.svg':fallbackIcon(name);
+      return img;
+    }
+
     function fallbackIcon(name) {
       const canvas=document.createElement('canvas');
       canvas.width=canvas.height=64;
@@ -1817,16 +1988,15 @@
       return node;
     }
     function mediaError(key) {
-      const msg=key+' unavailable. Use a local upload or a public direct link.';
-      if (editor.open) select('#edit-status').textContent=msg;
+      const msg=key+' unavailable. Try a different local file.';
+      if (editor.open) reportStatus(editStatus,msg,true);
       else if (profile()!==defaults) announce(msg);
     }
     function drawSkills(skills) {
       const list=select('.skills');
-      list.replaceChildren(...skills.filter(s=>s.name.trim()).map(({name,icon})=>{
+      list.replaceChildren(...skills.filter((s,i)=>s.name.trim() && skills.findIndex(t=>skillID(t.name)===skillID(s.name))===i).map(({name,icon})=>{
         const item=make('li','skill'), image=new Image(19,19), label=make('span','',name);
-        const id=name.toLowerCase().replace(/[.\s-]/g,'');
-        const slug=aliases.get(id)||id;
+        const slug=skillID(name);
         if (!icon && ['express','rust','nextjs','linux'].includes(slug)) image.classList.add('mono');
         image.alt=''; image.dataset.flight='icon'; label.dataset.flight='label';
         image.onerror=()=>{ image.onerror=null; image.src=fallbackIcon(name); if(icon) mediaError('Skill icon'); };
@@ -1946,42 +2116,59 @@
       img.style.transformOrigin=img.style.objectPosition;
       img.style.transform='scale('+p.zoom+')';
     }
-    let posterGeneration=0, previousPoster;
-    function drawMedia(p) {
-      const original=p===defaults, bg=select('.backdrop'), film=select('.footage');
-      for(const [key,value] of Object.entries({'--reel-blur':p.blur+'px','--reel-opacity':p.opacity/100,
-          '--reel-brightness':p.brightness/100,'--overlay':p.overlay/100})) {
-        if(original) bg.style.removeProperty(key); else bg.style.setProperty(key,value);
-      }
-      const src=original?p.video:source(p.video,'video'), poster=original?defaultPoster:source(p.background,'background');
-      const video=select('video');
-      if (video.dataset.src!==src) {
+    let backgroundRequest=0;
+    function drawBackground(p) {
+      const film=select('.footage'), video=film.querySelector('video');
+      const original=p===defaults;
+      // A still and a video may coexist. Only the active layer may cover the other.
+      const movie=original?p.video:p.still && p.background?'':source(p.video,'video');
+      const poster=original?'':source(p.background,'background');
+      if (video.dataset.src!==movie) {
         film.classList.toggle('wide-film',original);
-        video.pause(); video.removeAttribute('src'); video.classList.remove('show-frame');
-        video.dataset.src=src; video.load();
+        video.pause();
+        video.classList.remove('show-frame');
+        video.removeAttribute('src');
+        video.dataset.src=movie;
+        video.load();
         updateVideo?.();
       }
-      updateMusic?.(p);
-      if(previousPoster===poster) return;
-      previousPoster=poster;
-      const token=++posterGeneration;
-      if(original) { film.style.removeProperty('background-image'); video.poster=poster; }
-      else {
-        film.style.backgroundImage='none'; video.removeAttribute('poster');
-        if(poster) {
-          const image=new Image();
-          image.onload=()=>{ if(token===posterGeneration) film.style.backgroundImage='url("'+poster+'")'; };
-          image.onerror=()=>{ if(token===posterGeneration) mediaError('Background'); };
-          image.src=poster;
+      if(original) video.poster=defaultPoster;
+      else video.removeAttribute('poster');
+      const old=film.querySelector('.studio-background');
+      const request=++backgroundRequest;
+      if(!poster) { old?.remove(); return; }
+      if(old?.getAttribute('src')===poster) return;
+      const image=new Image();
+      image.alt='';
+      image.className='studio-background';
+      image.src=poster;
+      image.decode().then(()=>{
+        if(request!==backgroundRequest) return;
+        old?.remove();
+        film.prepend(image);
+      }).catch(()=>{
+        if(request===backgroundRequest) {
+          old?.remove();
+          mediaError('Background');
         }
-      }
+      });
     }
+    function drawMedia(p,key) {
+      const bg=select('.backdrop');
+      for(const [prop,value] of Object.entries({'--reel-blur':p.blur+'px','--reel-opacity':p.opacity/100,
+          '--reel-brightness':p.brightness/100,'--overlay':p.overlay/100})) {
+        if(p===defaults) bg.style.removeProperty(prop); else bg.style.setProperty(prop,value);
+      }
+      if(['all','video','background','still'].includes(key)) drawBackground(p);
+      if(['all','audio','playing','volume'].includes(key)) updateMusic?.(p);
+    }
+
     function paintProfile(p, key='all') {
       const original=p===defaults;
       root.classList.toggle('custom',!original);
       const needs=(...keys)=>key==='all'||keys.includes(key);
       if (needs('theme','accent')) {
-        choice=original ? lastTheme : p.theme==='system'? null:p.theme;
+        choice=original ? lastTheme : p.theme;
         applyTheme();
         if (original) ['--action','--on-action','--sky'].forEach(k=>card.style.removeProperty(k));
         else {
@@ -1999,7 +2186,7 @@
       if (needs('skills')) drawSkills(p.skills);
       if (needs('name','email','github','linkedin','portfolio','resume','socials')) drawLinks(p);
       if (needs('github','activity')) renderActivity?.(p);
-      if (needs('video','background','audio','playing','volume','brightness','blur','opacity','overlay')) drawMedia(p);
+      if (needs('video','background','audio','playing','volume','brightness','blur','opacity','overlay','still')) drawMedia(p,key);
       if (needs('name','title','designation','skills','github','linkedin','portfolio','photo')) metadata(p);
     }
 
@@ -2109,14 +2296,12 @@
       });
     }
     themeInput.addEventListener('change', () => {
-      choice = themeInput.checked ? 'dark' : 'light';
-      if(applied) {
-        applied.theme=choice;
-        if(applied===saved) { try { localStorage.setItem(studioKey+'.theme',choice); } catch {} }
-      } else {
-        lastTheme=choice;
-        try { localStorage.setItem(themeKey, choice); } catch {}
-      }
+      choice = lastTheme = themeInput.checked ? 'dark' : 'light';
+      if(applied) applied.theme=choice;
+      try {
+        localStorage.setItem(themeKey,choice);
+        if(applied && applied===saved) localStorage.setItem(studioKey+'.theme',choice);
+      } catch {}
       changeTheme();
     });
     // During a view transition Chromium can hit-test the root snapshot instead
@@ -2134,7 +2319,7 @@
     });
     window.addEventListener('storage', event => {
       if (event.key !== themeKey && event.key !== null) return;
-      lastTheme = event.newValue;
+      lastTheme = event.newValue || 'light';
       if(applied || draft) return;
       choice = lastTheme;
       changeTheme();
@@ -2185,210 +2370,631 @@
     // Construct fields only when the editor opens. All visitor text goes through
     // DOM properties. The template strings below contain fixed schema labels only.
     const fields=select('#fields'), editStatus=select('#edit-status');
-    let tab=0, pendingUploads=0, busy=false, generation=0;
-    const previewTimers = new Map();
-    function stopPreviews() {
-      previewTimers.forEach(timer=>clearTimeout(timer));
-      previewTimers.clear();
-    }
+    let tab=0, busy=false;
     const sections=['Profile','Skills','Links','Style','Media'];
-    function input(key,label,type='text',hint='') {
-      const id=key.split('.').at(-1);
-      const attr='data-field="'+key+'"';
-      if(type==='checkbox') return '<label class="check-field"><input type="checkbox" '+attr+'>'+label+'</label>';
-      if(type==='range') return '<label><span>'+label+'<output></output></span><input '+attr+' type="range" min="'+ranges[key][0]+'" max="'+ranges[key][1]+'" step="'+(key==='blur'||key==='zoom' ? 0.1 : 1)+'"></label>';
-      if(type==='select') return '<label>'+label+'<select '+attr+'>'+choices[key].map(v=>'<option value="'+v+'">'+(v||'No status')+'</option>').join('')+'</select></label>';
-      return '<label>'+label+'<input '+attr+' type="'+type+'" maxlength="'+(key.includes('.')&&id==='name'?32:limits[id]||2048)+'" placeholder="'+hint+'" '+(key==='zone'?'list="zones"':'')+'></label>';
-    }
-    function fieldValue(key) { return key.split('.').reduce((v,k)=>v[k],draft); }
+
+    const placeholders={
+      name:'Meet Rabadiya',short:'RMDU',initials:'MR',mark:'RMDU',title:'Software Engineer',
+      designation:'Full-Stack Developer',city:'Gandhinagar',region:'Gujarat',country:'India',
+      zone:'Asia/Kolkata',org:'AveFold',badge:'Next commit',email:'name@example.com',phone:'+91 98765 43210',
+      github:'rabadiyameet073',linkedin:'https://linkedin.com/in/your-name',portfolio:'https://example.com',
+      resume:'https://example.com/resume.pdf',url:'https://example.com/profile'
+    };
+    const shapes={
+      up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',add:'M12 5v14M5 12h14',
+      trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+      warn:'M12 3 2 21h20L12 3zm0 6v5m0 3v.2',
+      upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',
+      audio:'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3h3m11 1a3 3 0 1 1-3-3h3',
+      pdf:'M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h5'
+    };
+    const glyph=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+shapes[name]+'"/></svg>';
+    const button=(op,label,title,cls='',disabled=false)=>'<button type="button" class="'+cls+'" data-op="'+op+'" aria-label="'+title+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+    const fieldID=key=>'studio-'+key.replaceAll('.','-');
+    const issueBox=key=>'<p hidden class="issue" role="alert" id="'+fieldID(key)+'-error"></p>';
+    const fieldValue=key=>key.split('.').reduce((v,k)=>v[k],draft);
     function assign(key,value) {
       const path=key.split('.'), last=path.pop();
       path.reduce((v,k)=>v[k],draft)[last]=value;
     }
+    function input(key,label,type='text') {
+      const id=key.split('.').at(-1);
+      const attr='id="'+fieldID(key)+'" data-field="'+key+'"';
+      if(type==='checkbox') return '<label class="check-field"><input type="checkbox" '+attr+'>'+label+'</label>';
+      if(type==='range') return '<label><span>'+label+'<output></output></span><input '+attr+' type="range" min="'+ranges[key][0]+'" max="'+ranges[key][1]+'" step="'+(key==='blur'||key==='zoom' ? 0.1 : 1)+'"></label>';
+      if(type==='select') return '<label>'+label+'<select '+attr+'>'+choices[key].map(v=>'<option value="'+v+'">'+(v?v[0].toUpperCase()+v.slice(1):'No status')+'</option>').join('')+'</select></label>';
+      const socialName=key.startsWith('socials.') && id==='name';
+      const attrs=key==='zone'?'list="zones"':key==='name'?'required':'';
+      return '<div class="control"><label>'+label+'<input '+attr+' type="'+type+'" maxlength="'+(socialName?32:limits[id]||2048)+'" placeholder="'+(socialName?'Dribbble':placeholders[id]||'')+'" '+attrs+'></label>'+issueBox(key)+'</div>';
+    }
     const pair=(a,b)=>'<div class="duo">'+a+b+'</div>';
     const hint=text=>'<p class="hint">'+text+'</p>';
-    const button=(op,label,title=label)=>'<button type="button" data-op="'+op+'" aria-label="'+title+'">'+label+'</button>';
-    function fileField(key,label) {
-      const kind=key.split('.').at(-1);
-      const attached=fieldValue(key).startsWith('data:');
-      return '<div class="edit-block">'+input(key,label+' URL','url','https://…')+
-        '<div class="edit-row"><label class="upload">'+(attached?'Replace ':'Upload ')+label.toLowerCase()+
-        '<input class="visually-hidden" type="file" data-file="'+key+'" accept="'+formats[types[kind]].join(',')+'"></label>'+
-        button('remove-file:'+key,'Clear','Clear '+label)+'</div>'+
-        hint((attached?'Local file attached · ':'')+maxMB[kind]+' MB max · '+formats[types[kind]].map(v=>v.split('/')[1].toUpperCase()).join(', '))+'</div>';
+    const fileLabels={photo:'Photo',background:'Background image',video:'Video',audio:'Music',resume:'Resume',icon:'Icon'};
+    const isFile=value=>value.startsWith('data:');
+    function fileField(key) {
+      const kind=key.split('.').at(-1), label=fileLabels[kind], value=fieldValue(key);
+      const list=formats[types[kind]], attached=!!value;
+      const action=(attached?'Replace ':'Upload ')+label.toLowerCase();
+      const id=fieldID(key)+'-upload';
+      return '<div class="file-field" data-upload="'+key+'"'+(uploads.has(key)?' aria-busy="true"':'')+'><strong>'+label+'</strong>'+
+        (kind==='resume'?input(key,'Resume URL','url'):'')+
+        '<div class="file-row"><label class="upload"><span class="thumb">'+glyph(attached?types[kind]==='pdf'?'pdf':kind==='audio'?'audio':'upload':'upload')+'</span>'+
+        '<span>'+action+'<small class="file-info"></small></span><input aria-label="'+action+'" class="visually-hidden" type="file" id="'+id+'" data-file="'+key+'" accept="'+list.join(',')+'"></label>'+
+        (attached?button('remove-file:'+key,glyph('trash'),'Remove '+label.toLowerCase(),'danger-button'):'')+'</div>'+
+        hint(list.map(v=>v.split('/')[1].replace('mpeg','mp3').toUpperCase()).join(' · ')+' / '+maxMB[kind]+' MB max')+
+        issueBox(key+'.upload')+'</div>';
+    }
+    function fillUpload(block) {
+      const key=block.dataset.upload, kind=key.split('.').at(-1), src=fieldValue(key);
+      const info=block.querySelector('.file-info'),thumb=block.querySelector('.thumb');
+      if (!src) {info.textContent='Choose a file on this device';return;}
+      info.textContent=src===defaults.audio?'Clear Intent · built-in':
+        isFile(src)?src.slice(5,src.indexOf(';')).split('/')[1].toUpperCase()+' · '+Math.ceil(src.length*.75/1024).toLocaleString()+' KB':'Linked file';
+      if(!isFile(src)) return;
+      if(types[kind]==='image') {
+        const img=new Image(); img.alt=''; img.src=src; thumb.replaceChildren(img);
+      } else if(kind==='video') {
+        const preview=make('video'); preview.playsInline=true; preview.muted=true; preview.preload='metadata';
+        preview.src=src+'#t=1'; thumb.replaceChildren(preview);
+      }
     }
     function listFields(kind) {
-      const skills=kind==='skills', label=skills?'Skill':'Link';
-      return draft[kind].map((row,i)=>{
-        const key=kind+'.'+i;
-        return '<div class="edit-block"><div class="edit-row">'+input(key+'.name',label+' '+(i+1))+
-          button('up:'+key,'↑','Move '+label+' '+(i+1)+' up')+button('down:'+key,'↓','Move '+label+' '+(i+1)+' down')+
-          button('remove:'+key,'×','Remove '+label+' '+(i+1))+'</div>'+
-          (skills?'<details'+(row.icon?' open':'')+'><summary>Custom icon</summary>'+fileField(key+'.icon','Icon')+'</details>':input(key+'.url','Link URL','url','https://…'))+'</div>';
-      }).join('')+button('add:'+kind,'+ Add '+label.toLowerCase());
+      const skills=kind==='skills', label=skills?'Skill':'Link', rows=draft[kind];
+      const items=rows.map((row,i)=>{
+        const key=kind+'.'+i, id=fieldID(key+'.name'), name=label+' '+(i+1);
+        const title=skills?'<label for="'+id+'">'+name+'</label>':'<strong>'+name+'</strong>';
+        const controls=button('up:'+key,glyph('up'),'Move '+name+' up','',!i)+
+          button('down:'+key,glyph('down'),'Move '+name+' down','',i===rows.length-1)+
+          button('remove:'+key,glyph('trash'),'Remove '+name,'danger-button');
+        const body=skills?'<div class="skill-control"><input type="text" role="combobox" id="'+id+'" data-field="'+key+'.name" aria-expanded="false" aria-autocomplete="list" aria-controls="technology-list" autocomplete="off" maxlength="32" placeholder="Search or type a skill" required>'+glyph('down')+'</div>'+
+          issueBox(key+'.name')+'<details'+(row.icon?' open':'')+'><summary>'+glyph('down')+'Custom icon</summary>'+fileField(key+'.icon')+'</details>':
+          input(key+'.name','Link name')+input(key+'.url','Link URL','url');
+        return '<div class="edit-block" data-row="'+i+'"><div class="row-actions">'+title+controls+'</div>'+body+'</div>';
+      }).join('');
+      return items+button('add:'+kind,glyph('add')+' Add '+label.toLowerCase(),'Add '+label.toLowerCase(),'add-row',rows.length>=(skills?9:5));
     }
+
     const panels=[
-      ()=>hint(applied?'Editing a local copy. Apply to preview outside the editor, then use Save Card to keep it.':'Start your own card. Personal fields are blank for privacy. Apply, then choose Save My Card to keep it.')+
-        input('name','Full name','text','Your name')+pair(input('short','Short name'),input('initials','Initials'))+
-        input('mark','Wordmark','text','Defaults to short name or initials')+
+      ()=>hint(applied?'Apply saves changes in this browser.':'Start your own card. Personal details start blank for privacy. Apply saves your card on this device.')+
+        input('name','Full name','text')+pair(input('short','Short name'),input('initials','Initials'))+
+        input('mark','Wordmark','text')+
         input('title','Professional title')+input('designation','Designation')+
-        '<h3>Portrait</h3>'+fileField('photo','Photo')+input('zoom','Zoom','range')+
+        '<h3>Portrait</h3>'+fileField('photo')+input('zoom','Zoom','range')+
         pair(input('x','Horizontal','range'),input('y','Vertical','range'))+
         '<h3>Location & time</h3>'+pair(input('city','City'),input('region','State / region'))+
-        input('country','Country')+input('zone','Timezone','text','e.g. Europe/London')+'<datalist id="zones"></datalist>'+
-        '<h3>Badge</h3>'+input('org','Organisation')+input('badge','Badge text','text','e.g. Next commit')+
+        input('country','Country')+input('zone','Timezone','text')+'<datalist id="zones"></datalist>'+
+        '<h3>Badge</h3>'+input('org','Organisation')+input('badge','Badge text','text')+
         input('commitBadge','Show badge text → organisation with a Git icon','checkbox')+input('status','Availability','select'),
-      ()=>'<h3>Technical skills</h3>'+hint('Add up to nine skills. Recognised names use local brand icons. Other skills show their initials.')+listFields('skills'),
+      ()=>'<h3>Technical skills</h3>'+hint('Search or type a custom skill. Add up to nine and use the arrows to reorder.')+listFields('skills'),
       ()=>'<h3>Contact details</h3>'+input('email','Email','email')+input('phone','Phone for vCard','tel')+
         input('github','GitHub username or profile URL')+input('activity','Show GitHub activity','checkbox')+
         hint('Showing activity sends your username to the public contributions service.')+
-        input('linkedin','LinkedIn URL','url','https://…')+input('portfolio','Portfolio URL','url','https://…')+
-        fileField('resume','Resume')+hint('Use a public PDF or shared Google Drive file link.')+
+        input('linkedin','LinkedIn URL','url')+input('portfolio','Portfolio URL','url')+
+        fileField('resume')+hint('Use a public PDF or shared Google Drive file link.')+
         '<h3>Additional social links</h3>'+listFields('socials'),
       ()=>'<h3>Appearance</h3>'+input('theme','Theme','select')+input('accent','Accent colour','color')+
         input('intro','Play introduction','checkbox')+hint('Reduced motion always takes priority.')+
         '<h3>Background treatment</h3>'+input('opacity','Opacity (%)','range')+input('brightness','Brightness (%)','range')+
         input('blur','Blur (px)','range')+input('overlay','Overlay intensity (%)','range'),
-      ()=>hint('Local files stay on your device. Public HTTPS or Drive links depend on the host allowing playback. Upload a file if a link fails.')+
-        '<h3>Background</h3>'+fileField('background','Background image')+fileField('video','Video')+
-        '<h3>Music</h3>'+fileField('audio','Music')+input('playing','Play music when allowed','checkbox')+
+      ()=>hint('Files stay on this device. Upload an image or video to preview your background.')+
+        '<h3>Background</h3>'+fileField('background')+fileField('video')+
+        (draft.background && draft.video?input('still','Use image instead of video','checkbox'):'')+
+        '<h3>Music</h3>'+fileField('audio')+input('playing','Play music when allowed','checkbox')+
         input('volume','Volume (%)','range')
     ];
-    function showPanel(index,focusKey) {
+
+    // FLIP reads the current visual position before a layout change, including
+    // midway through an interrupted transition. The drag transform stays intact.
+    const motionMap=new WeakMap();
+    function tween(node,frames,slow=false) {
+      motionMap.get(node)?.cancel();
+      if(reduced.matches || !node.animate) return;
+      const animation=node.animate(frames,{duration:duration(slow?'--smooth':'--fast'),
+        easing:tokens.getPropertyValue('--studio-ease').trim()});
+      motionMap.set(node,animation);
+      return animation;
+    }
+    function moveFrom(node,before) {
+      if(reduced.matches) return;
+      motionMap.get(node)?.cancel();
+      const after=node.getBoundingClientRect();
+      if(!after.width || !before.width) return;
+      const dx=before.left-after.left+(before.width-after.width)/2;
+      const dy=before.top-after.top;
+      if(Math.abs(dx)+Math.abs(dy)<1 && after.width===before.width) return;
+      tween(node,[{translate:dx+'px '+dy+'px',scale:String(before.width/after.width),transformOrigin:'top center'},
+        {translate:'0 0',scale:'1',transformOrigin:'top center'}],true);
+    }
+    const smallEditor=matchMedia('(max-width:850px)');
+    const tabs=select('#sections');
+    function positionTab() {
+      const active=tabs.querySelector('[aria-pressed=true]');
+      if(!active) return;
+      tabs.style.setProperty('--tab-x',active.offsetLeft+'px');
+      tabs.style.setProperty('--tab-width',active.offsetWidth+'px');
+    }
+    function fitEditor() {
+      if(!editor.open) return;
+      const view=window.visualViewport;
+      if(view) {
+        editor.style.setProperty('--studio-height',view.height+'px');
+        editor.style.setProperty('--studio-top',view.offsetTop+'px');
+        editor.style.setProperty('--keyboard-bottom',Math.max(0,innerHeight-view.height-view.offsetTop)+'px');
+        editor.classList.toggle('keyboard',innerHeight-view.height>100);
+      }
+      positionTab(); fitPreview(); placeList();
+    }
+    window.visualViewport?.addEventListener('resize',fitEditor);
+    window.visualViewport?.addEventListener('scroll',fitEditor);
+    window.addEventListener('resize',fitEditor);
+    const listbox=make('div','tech-list');
+    listbox.id='technology-list'; listbox.hidden=true;
+    listbox.setAttribute('role','listbox'); listbox.setAttribute('aria-label','Technologies');
+    editor.append(listbox);
+    let combo=null, optionIndex=-1;
+    function placeList() {
+      if(!combo || listbox.hidden) return;
+      const r=combo.getBoundingClientRect(), box=fields.getBoundingClientRect();
+      if(r.bottom<box.top || r.top>box.bottom) return closeList();
+      const view=window.visualViewport;
+      const low=Math.min(box.bottom,(view?.offsetTop||0)+(view?.height||innerHeight));
+      const high=Math.max(box.top,view?.offsetTop||0);
+      const above=r.top-high, below=low-r.bottom;
+      const flip=above>below && below<225;
+      const height=Math.min(258,Math.max(50,(flip?above:below)-12));
+      Object.assign(listbox.style,{left:r.left+'px',width:r.width+'px',maxHeight:height+'px',
+        top:(flip?r.top-height-5:r.bottom+5)+'px'});
+      if(flip) listbox.style.top=(r.top-listbox.offsetHeight-5)+'px';
+    }
+    function closeList() {
+      if(combo) {
+        combo.setAttribute('aria-expanded','false');
+        combo.removeAttribute('aria-activedescendant');
+      }
+      listbox.hidden=true; combo=null; optionIndex=-1;
+    }
+    const skillRows=()=>[...fields.querySelectorAll('[role=combobox]')];
+    function markOption(i) {
+      const rows=listbox.querySelectorAll('[role=option]');
+      if(!rows.length) return;
+      optionIndex=(i+rows.length)%rows.length;
+      rows.forEach((row,n)=>row.setAttribute('aria-selected',String(n===optionIndex)));
+      combo.setAttribute('aria-activedescendant',rows[optionIndex].id);
+      rows[optionIndex].scrollIntoView({block:'nearest'});
+    }
+    function showList(node,filter='') {
+      const opening=combo!==node;
+      if(opening) node.scrollIntoView({block:'nearest'});
+      if(opening) closeList();
+      combo=node; optionIndex=-1;
+      node.setAttribute('aria-expanded','true'); node.removeAttribute('aria-activedescendant');
+      const index=Number(node.dataset.field.split('.')[1]);
+      const taken=new Set(draft.skills.filter((_,i)=>i!==index).map(s=>skillID(s.name)));
+      const q=filter.trim().toLowerCase();
+      const choices=Object.entries(technologies).filter(([slug,name])=>!taken.has(slug) &&
+        (!q || name.toLowerCase().includes(q) || (skillID(q) && slug.includes(skillID(q)))));
+      const rows=choices.map(([,name],i)=>{
+        const item=make('div');
+        item.id='tech-'+i; item.setAttribute('role','option'); item.dataset.value=name;
+        item.append(skillImage(name),name); return item;
+      });
+      if(q && skillID(q) && !taken.has(skillID(q)) && !builtinSkills.has(skillID(q))) {
+        const item=make('div'); item.id='tech-custom'; item.dataset.value=filter.trim();
+        item.setAttribute('role','option'); item.append(skillImage(filter),'Use “'+filter.trim()+'”'); rows.push(item);
+      }
+      listbox.replaceChildren(...(rows.length?rows:[make('div','hint','Already selected or no match')]));
+      listbox.hidden=false; listbox.scrollTop=0; placeList();
+      if(opening) tween(listbox,[{opacity:0,translate:'0 -5px'},{opacity:1,translate:'0 0'}]);
+    }
+    function chooseOption(row) {
+      if(!row || !combo) return;
+      const node=combo;
+      node.value=row.dataset.value;
+      node.dispatchEvent(new Event('input',{bubbles:true}));
+      closeList(); node.select();
+    }
+    listbox.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse') e.preventDefault();});
+    listbox.addEventListener('click',e=>chooseOption(e.target.closest('[role=option]')));
+    fields.addEventListener('click',e=>{
+      if(e.target.matches('[role=combobox]')) { e.target.select(); showList(e.target); }
+    });
+    editor.addEventListener('pointerdown',e=>{
+      if(combo && !listbox.contains(e.target) && e.target!==combo) closeList();
+    });
+    fields.addEventListener('scroll',placeList);
+    fields.addEventListener('keydown',e=>{
+      const node=e.target;
+      if(!node.matches('[role=combobox]')) return;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp') {
+        e.preventDefault();
+        if(!combo) showList(node);
+        markOption(e.key==='ArrowDown'?optionIndex+1:optionIndex<0?-1:optionIndex-1);
+      } else if(e.key==='Escape' && combo) {
+        e.preventDefault(); e.stopPropagation(); closeList();
+      } else if(e.key==='Enter') {
+        e.preventDefault();
+        if(combo) chooseOption(listbox.querySelector('[aria-selected=true]') || listbox.querySelector('[role=option]'));
+      } else if(e.key==='Tab') closeList();
+    });
+    const issues=new Map();
+    const panelNumber=key=>{
+      const field=key.split('.')[0];
+      if(field==='skills') return 1;
+      if(['email','phone','github','activity','linkedin','portfolio','resume','socials'].includes(field)) return 2;
+      return ['background','audio','video','volume','playing','still'].includes(field)?4:0;
+    };
+    function reportStatus(node,text,bad=false) {
+      node.classList.toggle('problem',bad);
+      node.replaceChildren();
+      if(bad) node.innerHTML=glyph('warn');
+      node.append(text);
+    }
+    function fieldNode(key) {
+      return document.getElementById(fieldID(key.replace(/\.upload$/,''))+(key.endsWith('.upload')?'-upload':''));
+    }
+    function issue(key,text) {
+      if(text) issues.set(key,text); else issues.delete(key);
+      const node=fieldNode(key), box=document.getElementById(fieldID(key)+'-error');
+      if(!node||!box) return;
+      box.hidden=!text;
+      if(text) {
+        node.setAttribute('aria-invalid','true'); node.setAttribute('aria-describedby',box.id);
+        reportStatus(box,text,true);
+        if(key.endsWith('.upload')) {
+          const dismiss=make('button','','Dismiss');
+          dismiss.type='button'; dismiss.dataset.op='discard:'+key.slice(0,-7);
+          box.append(dismiss);
+        }
+      } else {
+        node.removeAttribute('aria-invalid'); node.removeAttribute('aria-describedby'); box.replaceChildren();
+      }
+    }
+    const urlHelp='Enter a valid URL beginning with https:// or http://.';
+    function fieldError(key,p) {
+      const [field,i,prop]=key.split('.');
+      const value=(prop?p[field][i][prop]:p[field]).trim();
+      if(field==='name' && !value) return 'Enter your full name.';
+      if(field==='skills') {
+        if(!skillID(value)) return 'Choose a technology or enter a custom skill.';
+        if(p.skills.some((s,n)=>n!==Number(i) && skillID(s.name)===skillID(value))) return 'This skill is already selected. Choose another.';
+      }
+      if(field==='socials') {
+        if(prop==='name' && !value) return 'Enter a link name.';
+        if(prop==='url' && !web(value)) return urlHelp;
+      }
+      if(!value) return '';
+      if(field==='email' && !/^[^\s@?#:]+@[^\s@?#:]+\.[^\s@?#:]+$/.test(value)) return 'Enter an email such as name@example.com.';
+      if(field==='phone' && (!/^\+?[\d ().-]+$/.test(value)||value.replace(/\D/g,'').length<5)) return 'Enter a phone number with at least five digits.';
+      if(field==='github' && !githubUser(value)) return 'Enter a GitHub username or a github.com profile URL.';
+      if(['linkedin','portfolio'].includes(field) && !web(value)) return urlHelp;
+      if(field==='resume' && !isFile(value) && !source(value,'resume')) return urlHelp;
+      if(field==='zone') {
+        try { new Intl.DateTimeFormat('en',{timeZone:value}); }
+        catch { return 'Choose a timezone such as Asia/Kolkata.'; }
+      }
+      return '';
+    }
+    function validateFields() {
+      const keys=['name','zone',...draft.skills.map((_,i)=>'skills.'+i+'.name'),'email','phone','github',
+        'linkedin','portfolio','resume',...draft.socials.flatMap((_,i)=>['socials.'+i+'.name','socials.'+i+'.url'])];
+      keys.forEach(key=>issue(key,fieldError(key,draft)));
+      const first=[...issues.keys()].sort((a,b)=>panelNumber(a)-panelNumber(b))[0];
+      if(!first) return true;
+      if(tab!==panelNumber(first)) showPanel(panelNumber(first));
+      closeList();
+      const node=fields.querySelector('[aria-invalid=true]');
+      const key=node?.dataset.field || (node?.dataset.file?node.dataset.file+'.upload':first);
+      const details=node?.closest('details');
+      if(details) details.open=true;
+      reportStatus(editStatus,issues.get(key),true);
+      node?.focus({preventScroll:true});
+      (node?.closest('.file-field')||node)?.scrollIntoView({block:'center'});
+      return false;
+    }
+    function positionRows() {
+      return new Map([...fields.querySelectorAll('[data-row]')].map(node=>[node.dataset.row,node.getBoundingClientRect()]));
+    }
+    function showPanel(index,focusKey,positions) {
+      closeList();
+      const direction=Math.sign(index-tab);
+      if(direction) reportStatus(editStatus,'');
       tab=index;
       const top=focusKey?fields.scrollTop:0;
-      select('#sections').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+      tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+      positionTab();
       fields.innerHTML='<section class="field-set">'+panels[tab]()+'</section>';
       for(const node of fields.querySelectorAll('[data-field]')) {
         const value=fieldValue(node.dataset.field);
         if(node.type==='checkbox') node.checked=value;
-        else node.value=typeof value==='string' && value.startsWith('data:')?'':value;
+        else node.value=node.type==='url' && isFile(value)?'':value;
         if(node.type==='range') node.closest('label').querySelector('output').value=value;
+        if(node.matches('[role=combobox]')) node.before(skillImage(value));
       }
-      if (tab===0 && Intl.supportedValuesOf) {
+      fields.querySelectorAll('[data-upload]').forEach(fillUpload);
+      if(tab===0 && Intl.supportedValuesOf) {
         select('#zones').append(...['UTC',...Intl.supportedValuesOf('timeZone')].map(t=>new Option(t,t)));
       }
+      for(const [key,text] of issues) if(panelNumber(key)===tab) {
+        issue(key,text);
+        const details=fieldNode(key)?.closest('details');
+        if(details) details.open=true;
+      }
       fields.scrollTop=top;
-      if(focusKey) fields.querySelector('[data-field="'+focusKey+'"]')?.focus();
+      if(focusKey) fieldNode(focusKey)?.focus({preventScroll:true});
+      if(positions) {
+        for(const row of fields.querySelectorAll('[data-row]')) {
+          const before=positions.get(row.dataset.row);
+          if(before) moveFrom(row,before);
+          else tween(row,[{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}]);
+        }
+      } else if(direction && !focusKey) {
+        tween(fields.firstElementChild,[{opacity:.3,translate:direction*18+'px 0'},{opacity:1,translate:'0 0'}]);
+      }
+    }
+
+    async function persist(value) {
+      localStorage.setItem(studioKey+'.probe','1');
+      localStorage.removeItem(studioKey+'.probe');
+      await dbAction('put',value);
+      localStorage.setItem(studioKey,'1');
+      localStorage.setItem(studioKey+'.theme',value.theme);
+      localStorage.setItem(themeKey,value.theme);
+      localStorage.removeItem(studioKey+'.music');
+      lastTheme=value.theme;
+      saved=applied=value;
+    }
+    const uploads=new Map();
+    let closing=false;
+    function clearEditorState() {
+      issues.clear(); closeList(); uploads.clear();
+      reportStatus(editStatus,'');
+    }
+    function slideDrawer(out=false) {
+      const edge={transform:smallEditor.matches?'translateY(100%)':'translateX(100%)',opacity:.5};
+      const current=getComputedStyle(editor);
+      const frames=out?[{transform:current.transform,opacity:current.opacity},edge]:[edge,{transform:'none',opacity:1}];
+      return tween(editor,frames,true)?.finished.catch(()=>{});
     }
     function edit(start) {
-      interruptMovement(); resetTilt(); generation++;
+      if(editor.open) return;
+      const before=stage.getBoundingClientRect();
+      interruptMovement(); resetTilt(); clearEditorState();
       draft=start || (applied?clone(applied):fresh());
-      editor.classList.remove('peek'); select('#preview').textContent='Preview';
-      editStatus.textContent='';
+      beginMusicEdit?.(!!start);
+      editor.classList.remove('peek','leaving'); select('#preview').textContent='Preview';
       root.classList.add('editing');
-      select('#sections').replaceChildren(...sections.map((label,i)=>{
+      tabs.classList.remove('ready');
+      tabs.replaceChildren(...sections.map((label,i)=>{
         const b=make('button','',label); b.type='button'; b.dataset.section=i; return b;
       }));
-      showPanel(0);
-      editor.showModal();
+      showPanel(0); editor.showModal();
       window.scrollTo(0,0);
       paintProfile(draft);
-      if(innerWidth>850) fields.querySelector('input').focus();
+      fitEditor(); moveFrom(stage,before);
+      tabs.classList.add('ready');
+      slideDrawer()?.then(fitEditor);
+      if(!smallEditor.matches) fieldNode('name').focus();
     }
-    function closeEditor(apply) {
-      if(apply && pendingUploads) { editStatus.textContent='Wait for uploads to finish.'; return; }
+    async function closeEditor(apply) {
+      if(closing || !editor.open) return;
+      if(apply && uploads.size) return reportStatus(editStatus,'Wait for uploads to finish.');
+      if(apply && !validateFields()) return;
+      closing=true;
+      editor.inert=true;
       if(apply) {
-        try { applied=validate(draft); }
-        catch(e) { editStatus.textContent=e.message; return; }
+        let value;
+        try {
+          value=validate(draft);
+          await persist(value);
+        } catch(e) {
+          closing=false; editor.inert=false;
+          reportStatus(editStatus,value?'Cannot save on this device. Check browser storage permissions and free space.':e.message,true);
+          return;
+        }
       }
-      stopPreviews(); generation++; draft=null;
-      editor.close(); editor.classList.remove('peek'); stage.style.removeProperty('--preview-scale'); root.classList.remove('editing');
+      clearEditorState();
+      const before=stage.getBoundingClientRect();
+      editor.classList.add('leaving');
+      stage.style.removeProperty('--preview-scale'); root.classList.remove('editing');
+      draft=null;
       paintProfile(profile());
+      finishMusicEdit?.(apply);
       window.dispatchEvent(new Event('resize'));
-      if (apply) announce('Applied · Save Card to keep changes');
+      moveFrom(stage,before);
+      await slideDrawer(true);
+      editor.close(); editor.inert=false;
+      fields.replaceChildren(); listbox.replaceChildren();
+      closing=false;
+      if(apply) announce('Saved on this device');
     }
     select('#edit').addEventListener('click',()=>edit());
-    editor.addEventListener('cancel',event=>{event.preventDefault();closeEditor(false);});
+    editor.addEventListener('cancel',event=>{
+      event.preventDefault();
+      if(combo) closeList(); else closeEditor(false);
+    });
     function fitPreview() {
       if (!editor.classList.contains('peek')) return;
       const scale=Math.max(.55,Math.min(1,(innerHeight-96)/stage.offsetHeight));
       stage.style.setProperty('--preview-scale',scale);
     }
-    window.addEventListener('resize',fitPreview);
     select('#preview').addEventListener('click',event=>{
+      closeList();
+      const before=stage.getBoundingClientRect(), top=editor.getBoundingClientRect().top;
       const peek=editor.classList.toggle('peek');
-      fitPreview();
+      fitEditor();
       event.currentTarget.textContent=peek?'Edit':'Preview';
       window.scrollTo(0,0);
+      moveFrom(stage,before);
+      tween(editor,[{translate:'0 '+(top-editor.getBoundingClientRect().top)+'px'},{translate:'0 0'}]);
     });
     editor.addEventListener('click',event=>{
       const button=event.target.closest('button');
-      if(!button) return;
-      if(button.dataset.section!==undefined) return showPanel(+button.dataset.section);
+      if(!button || closing) return;
+      if(button.dataset.section!==undefined) {
+        if(+button.dataset.section!==tab) showPanel(+button.dataset.section);
+        return;
+      }
       if(!button.dataset.op) return;
       const [op,key]=button.dataset.op.split(':');
       if(op==='apply'||op==='cancel') return closeEditor(op==='apply');
       if(op==='clear') {
         if (!confirm('Clear this draft and start a blank card? Your saved card stays intact.')) return;
-        stopPreviews(); generation++; draft=fresh(); showPanel(0); paintProfile(draft); editStatus.textContent=''; return;
+        clearEditorState(); draft=fresh(); showPanel(0); paintProfile(draft); return;
       }
       const [group,idx]=key.split('.'), rows=draft[group], i=Number(idx);
-      if(pendingUploads) { editStatus.textContent='Wait for the upload to finish.'; return; }
-      editStatus.textContent='';
-      let focus=key;
-      if(op==='remove-file') assign(key,'');
-      else {
-        if(op==='add') {
-          if(rows.length>=(group==='skills'?9:5)) {editStatus.textContent='Maximum reached.'; return;}
-          rows.push(group==='skills'?{name:'',icon:''}:{name:'',url:''});
-          focus=group+'.'+(rows.length-1)+'.name';
-        } else if(op==='remove') {
-          rows.splice(i,1); focus=group+'.'+Math.max(0,i-1)+'.name';
-        } else {
-          const to=i+(op==='up'?-1:1);
-          if(to<0 || to>=rows.length) return;
-          [rows[i],rows[to]]=[rows[to],rows[i]];
-          focus=group+'.'+to+'.name';
-        }
+      reportStatus(editStatus,'');
+      if(op==='discard') {
+        issue(key+'.upload',''); fieldNode(key+'.upload')?.focus();
+        return;
       }
-      showPanel(tab,focus); paintProfile(draft,group);
+      if(op==='remove-file') {
+        uploads.delete(key);
+        issue(key+'.upload',''); issue(key,'');
+        assign(key,'');
+        if(group==='background') draft.still=false;
+        showPanel(tab,key+'.upload'); paintProfile(draft,group);
+        return;
+      }
+      if([...uploads.keys()].some(k=>k.startsWith(group+'.'))) return reportStatus(editStatus,'Wait for the upload to finish.');
+      const positions=positionRows(), order=rows.map((_,i)=>i);
+      let focus;
+      if(op==='add') {
+        if(rows.length>=(group==='skills'?9:5)) return;
+        focus=rows.length;
+        rows.push(group==='skills'?{name:'',icon:''}:{name:'',url:''});
+      } else if(op==='remove') {
+        rows.splice(i,1); order.splice(i,1); focus=Math.max(0,i-1);
+      } else {
+        const to=i+(op==='up'?-1:1);
+        if(to<0 || to>=rows.length) return;
+        [rows[i],rows[to]]=[rows[to],rows[i]];
+        [order[i],order[to]]=[order[to],order[i]];
+        focus=to;
+      }
+      const moved=new Map(order.map((old,n)=>[String(n),positions.get(String(old))]));
+      const affected=[...issues].filter(([k])=>k.startsWith(group+'.'));
+      for(const [k] of affected) issues.delete(k);
+      for(const [k,msg] of affected) {
+        const parts=k.split('.');
+        parts[1]=order.indexOf(+parts[1]);
+        if(parts[1]>=0) issues.set(parts.join('.'),msg);
+      }
+      const target=group+'.'+focus+'.name';
+      showPanel(tab,target,moved);
+      if(group==='skills') checkSkills();
+      paintProfile(draft,group);
+      (fieldNode(target)||fields.querySelector('.add-row')).scrollIntoView({block:'nearest'});
     });
+    fields.addEventListener('click',e=>{
+      const summary=e.target.closest('summary');
+      if(!summary) return;
+      const old=positionRows();
+      requestAnimationFrame(()=>{
+        if(!summary.isConnected || closing) return;
+        for(const row of fields.querySelectorAll('[data-row]')) {
+          const before=old.get(row.dataset.row);
+          if(before) moveFrom(row,before);
+        }
+        if(summary.parentElement.open) tween(summary.nextElementSibling,[{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}]);
+      });
+    });
+    function checkSkills() {
+      draft.skills.forEach((row,i)=>{
+        const k='skills.'+i+'.name';
+        if(row.name || issues.has(k)) issue(k,fieldError(k,draft));
+      });
+    }
     fields.addEventListener('input',event=>{
       const node=event.target,key=node.dataset.field;
-      if(!key) return;
+      if(!key || closing) return;
       const group=key.split('.')[0];
       let value=node.type==='checkbox'?node.checked:node.type==='range'?node.valueAsNumber:node.value;
       if(node.type==='range') node.closest('label').querySelector('output').value=value;
-      editStatus.textContent='';
-      if(typeof value==='string' && /^data:/i.test(value.trim())) {
-        node.value=''; value=''; editStatus.textContent='Use the file upload for embedded media.';
+      reportStatus(editStatus,'');
+      if(key==='resume') {
+        const block=node.closest('.file-field');
+        block.removeAttribute('aria-busy');
+        uploads.delete(key); issue('resume.upload','');
+        if(/^data:/i.test(value.trim())) value='Invalid URL';
       }
       assign(key,value);
-      if(key==='github' && value && !githubUser(value)) editStatus.textContent='Enter a valid GitHub username or profile URL.';
-      if(node.type==='url' && value && !web(value)) editStatus.textContent='Use an HTTPS URL.';
-      if(node.type==='url') {
-        clearTimeout(previewTimers.get(group));
-        previewTimers.set(group,setTimeout(()=>{
-          previewTimers.delete(group);
-          if(draft) paintProfile(draft,group);
-        },420));
-      } else paintProfile(draft,group);
+      if(key==='resume') {
+        const block=node.closest('.file-field'), fresh=document.createElement('template');
+        fresh.innerHTML=fileField(key);
+        block.querySelector('.file-row').replaceWith(fresh.content.querySelector('.file-row'));
+        fillUpload(block);
+      }
+      if(group==='skills') {
+        issue(key,fieldError(key,draft)); checkSkills();
+        node.previousElementSibling.replaceWith(skillImage(value));
+        showList(node,value);
+      } else if(['text','email','url','tel'].includes(node.type)) issue(key,fieldError(key,draft));
+      paintProfile(draft,group);
     });
+
     const readData=file=>new Promise((resolve,reject)=>{
       const reader=new FileReader();
       reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(reader.error); reader.readAsDataURL(file);
     });
+    async function checkUpload(file,kind) {
+      const type=types[kind];
+      if(!formats[type].includes(file.type)) error('Unsupported format. Choose one of the listed file types.');
+      if(file.size>maxMB[kind]*1048576) error('Choose a file up to '+maxMB[kind]+' MB.');
+      const data=await readData(file);
+      checkData(data,kind);
+      if(type==='image') {
+        const img=new Image(); img.src=data;
+        try { await img.decode(); } catch { error('Cannot read this image. Try another file.'); }
+        if(img.naturalWidth*img.naturalHeight>32000000) error('Choose an image under 32 megapixels.');
+      } else if(type!=='pdf') {
+        // Probe a local file without starting a second player. Only the validated
+        // data URL is committed to the draft and persisted in IndexedDB.
+        const probe=make('video'), url=URL.createObjectURL(file);
+        let timer;
+        try {
+          probe.muted=true; probe.preload='auto'; probe.playsInline=true;
+          await new Promise((resolve,reject)=>{
+            timer=setTimeout(reject,12000);
+            probe.onloadeddata=resolve; probe.onerror=reject; probe.src=url;
+          });
+          if(!!probe.videoWidth!==(type==='video') || !(probe.duration>0)) throw new Error();
+        } catch { error('Cannot play this '+type+' file. Choose another format or recording.'); }
+        finally {
+          clearTimeout(timer); probe.removeAttribute('src'); probe.load(); URL.revokeObjectURL(url);
+        }
+      }
+      return data;
+    }
     fields.addEventListener('change',async event=>{
       const key=event.target.dataset.file, file=event.target.files?.[0];
-      if(!key||!file) return;
-      const kind=key.split('.').at(-1), identity=generation, page=tab;
-      pendingUploads++;
+      if(!key || !file || closing) return;
+      event.target.value='';
+      const kind=key.split('.').at(-1), token=Symbol();
+      uploads.set(key,token);
+      issue(key+'.upload',''); reportStatus(editStatus,'Checking '+fileLabels[kind].toLowerCase()+'…');
+      event.target.closest('.file-field').setAttribute('aria-busy','true');
       try {
-        if(!formats[types[kind]].includes(file.type) || file.size>maxMB[kind]*1048576) error('Check the file type and size limit.');
-        const data=await readData(file);
-        checkData(data,kind);
-        if(types[kind]==='image') {
-          const img=new Image(); img.src=data;
-          await img.decode();
-          if(img.naturalWidth*img.naturalHeight>32000000) error('Choose an image under 32 megapixels.');
+        const data=await checkUpload(file,kind);
+        if(uploads.get(key)!==token) return;
+        assign(key,data);
+        if(kind==='resume') issue('resume','');
+        if(kind==='video'||kind==='background') draft.still=kind==='background';
+        paintProfile(draft,key.split('.')[0]);
+        if(panelNumber(key)===tab) showPanel(tab,key+'.upload');
+        reportStatus(editStatus,fileLabels[kind]+' ready on this device.');
+      } catch(e) {
+        if(uploads.get(key)!==token) return;
+        issue(key+'.upload',e.message);
+        if(tab===panelNumber(key)) {
+          reportStatus(editStatus,'');
+          fieldNode(key+'.upload').closest('.file-field').scrollIntoView({block:'nearest'});
+        } else reportStatus(editStatus,e.message,true);
+      } finally {
+        if(uploads.get(key)===token) {
+          uploads.delete(key);
+          fieldNode(key+'.upload')?.closest('.file-field').removeAttribute('aria-busy');
         }
-        if(identity!==generation) return;
-        assign(key,data); paintProfile(draft,key.split('.')[0]);
-        if(tab===page) showPanel(tab,key);
-        editStatus.textContent='File attached on this device.';
-      } catch(e) { if(identity===generation) editStatus.textContent=e.message; }
-      finally { pendingUploads--; }
+      }
     });
 
     // Browser-only, portable downloads. The HTML edition is a static print of
@@ -2411,7 +3017,7 @@
           b.append(label); list.append(b);
         }
       }
-      select('#menu-info').textContent=applied && saved!==applied?'Your changes are applied. Save My Card keeps them in this browser.':'Your data stays on this device. Downloads may include personal details.';
+      reportStatus(select('#menu-info'),'Your data stays on this device. Downloads may include personal details.');
       options.showModal();
       const box=save.getBoundingClientRect();
       options.style.margin='0';
@@ -2543,21 +3149,13 @@
       busy=true;
       const p=profile(), info=select('#menu-info');
       let message='Download ready';
-      info.textContent='Preparing…';
+      reportStatus(info,'Preparing…');
       try {
         if(cmd==='save') {
           if(!applied) { options.close(); edit(); return; }
           const value=validate(applied);
           // Probe preferences first so disabled storage cannot silently replace a saved profile.
-          localStorage.setItem(studioKey+'.probe','1');
-          localStorage.removeItem(studioKey+'.probe');
-          await dbAction('put',value);
-          try {
-            localStorage.removeItem(studioKey+'.theme');
-            localStorage.removeItem(studioKey+'.music');
-            localStorage.setItem(studioKey,'1');
-          } catch { error('Browser storage is restricted. Export JSON to keep a copy.'); }
-          saved=applied=value;
+          await persist(value);
           message='Saved on this device';
         } else if(cmd==='contact') download(new Blob([vCard(p)],{type:'text/vcard;charset=utf-8'}),'vcf');
         else if(cmd==='export') {
@@ -2580,8 +3178,8 @@
         }
         options.close(); rippleBackground(); announce(message,save);
       } catch(e) {
-        info.textContent=cmd==='save'||cmd==='default'?'Local storage unavailable or full. Export your configuration instead.':
-          (e.message||'Export failed. Try local media and a current browser.');
+        reportStatus(info,cmd==='save'||cmd==='default'?'Local storage unavailable or full. Export your configuration instead.':
+          (e.message||'Export failed. Try local media and a current browser.'),true);
       } finally { busy=false; }
     });
     select('#import-file').addEventListener('change',async event=>{
@@ -2600,164 +3198,135 @@
         const imported=validate(data.profile);
         if(!confirm('Preview this profile? Public media and GitHub links may request data from their hosts.')) return;
         edit(imported);
-      } catch { openOptions(); select('#menu-info').textContent='Unable to import. Choose a valid card configuration under 100 MB.'; }
+      } catch { openOptions(); reportStatus(select('#menu-info'),'Unable to import. Choose a valid card configuration under 100 MB.',true); }
     });
 
     // A browser blocking playback must not overwrite the listener's preference.
+    // Keep the playing element alive across editor sessions. Only a source
+    // change seeks or reloads it. Cancel resumes the previous source at its cue.
     function setupMusic() {
-      const track = select('#track');
-      const button = select('#music');
-      const key = 'meetrabadiya.music';
-      let level = defaults.volume/100;
-      let enabled = true, fadeFrame, position = 0, attempt = 0;
-      let unlockEvents;
+      const track=select('#track'), button=select('#music'), key='meetrabadiya.music';
+      let baseState={enabled:true,position:0};
       try {
-        const last = JSON.parse(localStorage.getItem(key));
-        enabled = last?.enabled !== false;
-        if (Number.isFinite(last?.position)) position = last.position;
+        const last=JSON.parse(localStorage.getItem(key));
+        baseState={enabled:last?.enabled!==false,position:Number.isFinite(last?.position)?last.position:0};
       } catch {}
-
-      let defaultEnabled=enabled;
+      let enabled=baseState.enabled, level=defaults.volume/100, sourceURL=defaults.audio;
+      let pendingSwitch=false,frame,unlock,request=0,cue=baseState.position,checkpoint=null;
       function remember() {
-        if(draft || applied) return;
-        defaultEnabled=enabled;
-        try {
-          localStorage.setItem(key, JSON.stringify({enabled, position:position || track.currentTime}));
-        } catch {}
+        if(sourceURL!==defaults.audio || draft || applied) return;
+        baseState={enabled,position:cue||track.currentTime};
+        try { localStorage.setItem(key,JSON.stringify(baseState)); } catch {}
       }
       function display(playing) {
-        button.setAttribute('aria-pressed', String(playing));
-        const action = position || track.currentTime ? 'Resume' : 'Play';
-        button.dataset.tip = (playing ? 'Pause' : action) + (profile()===defaults?' Clear Intent':' music');
+        button.setAttribute('aria-pressed',String(playing));
+        const label=sourceURL===defaults.audio?'Clear Intent':'background music';
+        button.dataset.tip=(playing?'Pause ':track.currentTime?'Resume ':'Play ')+label;
+        button.setAttribute('aria-label','Music, '+label);
       }
-      function fade(target) {
-        cancelAnimationFrame(fadeFrame);
-        const from = track.volume;
-        const start = performance.now();
-        const length = duration('--smooth');
+      function fade(target,done) {
+        cancelAnimationFrame(frame);
+        const from=track.volume, start=performance.now(), length=duration('--smooth')*.65;
         function step(now) {
-          const t = Math.max(0, Math.min(1, (now - start) / length));
-          track.volume = from + (target - from) * (t * t * (3 - 2 * t));
-          if (t < 1) fadeFrame = requestAnimationFrame(step);
-          else if (!target) track.pause();
+          const t=Math.min(1,Math.max(0,(now-start)/length));
+          track.volume=Math.max(0,Math.min(1,from+(target-from)*t*t*(3-2*t)));
+          if(t<1) frame=requestAnimationFrame(step);
+          else done?.();
         }
-        fadeFrame = requestAnimationFrame(step);
+        if (document.hidden || track.paused || Math.abs(from-target)<.001) {
+          track.volume=target; done?.();
+        } else frame=requestAnimationFrame(step);
       }
       function unavailable() {
-        unlockEvents?.abort();
-        cancelAnimationFrame(fadeFrame);
         display(false);
-        button.dataset.tip = 'Music unavailable';
-        if(profile()!==defaults) mediaError('Music');
-        else if (enabled && !document.querySelector('.intro-layer')) announce('Music unavailable');
+        if(sourceURL) mediaError('Music');
       }
-      track.addEventListener('loadedmetadata', () => {
-        if (position > 0 && position < track.duration) track.currentTime = position;
-        position = 0;
-      });
-      function fadeIn() {
-        if (!enabled) return;
-        unlockEvents?.abort();
-        display(true);
-        fade(level);
-        remember();
-      }
-      function waitForInteraction() {
-        unlockEvents?.abort();
-        unlockEvents = new AbortController();
-        const options = {capture:true, signal:unlockEvents.signal};
-        function unlock(event) {
-          if (!event.isTrusted || button.contains(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
-          if (event.type === 'keydown' && (event.repeat || ['Shift','Control','Alt','Meta'].includes(event.key))) return;
-          start();
-        }
-        document.addEventListener('click', unlock, options);
-        document.addEventListener('keydown', unlock, options);
-      }
-      async function start(manual = false) {
-        if (!enabled || !track.hasAttribute('src') || document.hidden) return;
-        unlockEvents?.abort();
-        cancelAnimationFrame(fadeFrame);
-        const current = ++attempt;
-        if (!track.paused && track.readyState >= 3) return fadeIn();
-        track.volume = 0;
-        try {
-          await track.play();
-        } catch (error) {
-          if (current !== attempt || !enabled || error.name === 'AbortError') return;
-          if (error.name !== 'NotAllowedError') return unavailable();
+      async function play() {
+        if(!enabled || !sourceURL || pendingSwitch || document.hidden) return;
+        unlock?.abort();
+        const token=request;
+        if(!track.paused) { fade(level); return; }
+        track.volume=0;
+        try { await track.play(); }
+        catch(e) {
+          if(token!==request || !enabled || e.name==='AbortError') return;
+          if(e.name!=='NotAllowedError') return unavailable();
           display(false);
-          if (manual) announce('Playback blocked by browser');
-          waitForInteraction();
+          unlock=new AbortController();
+          function resume(event) {
+            if(event.isTrusted && !button.contains(event.target) && !event.repeat) play();
+          }
+          for(const event of ['click','keydown']) document.addEventListener(event,resume,{capture:true,signal:unlock.signal});
         }
       }
-      track.addEventListener('playing', fadeIn);
-      track.addEventListener('pause', () => {
-        if (!track.paused) return;
-        cancelAnimationFrame(fadeFrame);
-        display(false);
+      track.addEventListener('loadedmetadata',()=>{
+        if(cue>0 && cue<track.duration) track.currentTime=cue;
+        cue=0;
       });
-      button.addEventListener('click', () => {
-        // When autoplay was blocked, the first press explicitly starts music.
-        enabled = !enabled || track.paused;
-        if (applied) {
-          applied.playing=enabled;
-          if(applied===saved) { try {localStorage.setItem(studioKey+'.music',String(enabled));} catch {} }
-        }
-        remember();
-        if (enabled) start(true);
-        else {
-          ++attempt;
-          unlockEvents?.abort();
-          display(false);
-          fade(0);
-        }
+      track.addEventListener('playing',()=>{
+        if(!enabled || pendingSwitch) return;
+        unlock?.abort(); display(true); fade(level); remember();
       });
-      window.addEventListener('pagehide', () => {
-        ++attempt;
-        unlockEvents?.abort();
-        cancelAnimationFrame(fadeFrame);
-        remember();
-        track.pause();
-      });
-      window.addEventListener('pageshow', event => {
-        if (event.persisted) start();
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          remember();
-          if (!enabled) track.pause();
-        } else if (track.paused) start();
-      });
-
-      let lastSource=defaults.audio;
-      updateMusic=p=>{
-        const url=p===defaults ? defaults.audio:source(p.audio,'audio');
-        const changed=url!==lastSource;
-        const wanted=p===defaults?defaultEnabled:p.playing;
-        level=p.volume/100;
-        if (changed) {
-          ++attempt; unlockEvents?.abort(); cancelAnimationFrame(fadeFrame);
-          track.pause(); track.removeAttribute('src'); position=0;
-          if (url) track.src=url;
-          track.load(); lastSource=url;
-          button.setAttribute('aria-label',p===defaults?'Music, Clear Intent':'Background music');
-          display(false);
-        }
+      for(const event of ['waiting','pause','ended']) track.addEventListener(event,()=>display(false));
+      track.addEventListener('error',unavailable);
+      function sync(url,wanted,volume,restore) {
+        enabled=wanted && !!url;
+        level=volume;
+        ++request; unlock?.abort();
         button.hidden=!url;
-        if (!changed && wanted===enabled) {
-          if (!track.paused) track.volume=level;
+        pendingSwitch=sourceURL!==url;
+        if(!pendingSwitch) {
+          if(!enabled) fade(0,()=>track.pause());
+          else play();
           return;
         }
-        enabled=wanted;
-        if (!enabled || !url) {
-          ++attempt; unlockEvents?.abort(); cancelAnimationFrame(fadeFrame);
-          track.pause(); display(false);
-        } else start();
+        fade(0,()=>{
+          if(checkpoint && sourceURL===checkpoint.url) checkpoint.position=track.currentTime||cue;
+          track.pause();
+          pendingSwitch=false; sourceURL=url;
+          cue=restore?.position || (url===defaults.audio?baseState.position:0);
+          if(url) track.src=url;
+          else track.removeAttribute('src');
+          track.load(); display(false);
+          if(enabled) play();
+        });
+      }
+      beginMusicEdit=importing=>{
+        checkpoint={url:sourceURL,enabled,level,position:track.currentTime||cue};
+        if(!applied && !importing) {
+          draft.audio=sourceURL; draft.playing=enabled; draft.volume=Math.round(level*100);
+        }
       };
+      finishMusicEdit=apply=>{
+        const prior=checkpoint;
+        checkpoint=null;
+        if(!apply && prior) sync(prior.url,prior.enabled,prior.level,prior);
+      };
+      updateMusic=p=>{
+        const url=p.audio===defaults.audio?defaults.audio:source(p.audio,'audio');
+        const wanted=p===defaults?baseState.enabled:p.playing;
+        if(url===sourceURL && enabled===(wanted && !!url) && level===p.volume/100 && !pendingSwitch) return;
+        sync(url,wanted,p.volume/100);
+      };
+      button.addEventListener('click',()=>{
+        const wanted=!enabled || track.paused;
+        if(applied) {
+          applied.playing=wanted;
+          if(applied===saved) try { localStorage.setItem(studioKey+'.music',String(wanted)); } catch {}
+        }
+        sync(sourceURL,wanted,level); remember();
+      });
+      window.addEventListener('pagehide',()=>{
+        ++request; unlock?.abort(); remember(); track.pause();
+      });
+      window.addEventListener('pageshow',e=>{ if(e.persisted) play(); });
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden) remember();
+        else if(track.paused && !pendingSwitch) play();
+      });
       display(false);
-      button.hidden = false;
-      if (profile()===defaults) start();
+      button.hidden=false;
+      if(profile()===defaults) play();
       else updateMusic(profile());
     }
 
@@ -2943,7 +3512,10 @@
           if(value || calendar) {
             displayDays(value);
             select('.calendar').hidden=false;
-          } else select('#year-total').textContent='Activity unavailable';
+          } else {
+            select('#year-total').textContent='Activity unavailable';
+            if(draft && editor.open) reportStatus(editStatus,'GitHub activity unavailable. Check the username or try again later.',true);
+          }
         });
       }
       renderActivity=p=>{

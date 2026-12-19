@@ -9,18 +9,18 @@ A personal profile and browser-based card builder in vanilla HTML, CSS and JavaS
 - Select **RMDU** to replay the opening sequence. Click, tap or press Escape to skip. Reloading also replays it.
 - Drag the slot above the contribution graph. Double-click or double-tap to centre the card. With focus on the handle, use the arrow keys to move and Home to reset.
 - Inspect individual contributions with the pointer or keyboard. The three skill cards show React, FastAPI and PostgreSQL.
-- Switch themes, toggle music, open the resume or download a vCard with **Save Card**. Music respects browser playback restrictions and the saved preference.
+- New visitors start in light mode. Switch themes to remember a preference on this browser. Music respects browser playback restrictions and the saved preference.
 
 ## Create a card
 
 1. Open **Customise Card** with the pencil in the header. New cards start with blank personal fields and three editable skills. The drawer updates the real card. On a phone, use **Preview** to move the sheet out of the way.
-2. Set a name, portrait crop, badge, timezone, skills, contact details and appearance. Use public HTTPS URLs or attach local files. Entering a GitHub handle with activity enabled requests the public calendar for that username.
-3. **Apply** uses the draft for this page. **Cancel** restores the previous profile. **Reset** clears the draft after confirmation. Use **Save Card → Save My Card** to persist an applied profile on this browser and origin.
+2. Set a name, portrait crop, badge, timezone, skills, contact details and appearance. Search 39 local technology marks or type a custom skill. Use the arrow keys and Enter to select a result. Up to nine distinct skills can appear on a card. Entering a GitHub handle with activity enabled requests the public calendar for that username.
+3. **Apply** validates and saves the draft in this browser. **Cancel** restores the previous profile and audio settings. **Reset** clears the draft after confirmation. **Save Card → Save My Card** also saves the current card.
 4. **Export Configuration** creates portable JSON with embedded uploads. Import opens a preview before applying. The unmodified portfolio exports a reference to the original preset. **Reset to Default** removes the saved profile after confirmation.
 
 **Download Contact** creates a vCard. **Download Card** renders a high-resolution PNG without editor controls. **Download HTML** embeds that image, the vCard and clickable links in a static page. The interactive editor, motion, live data and playback remain on the hosted site.
 
-Local uploads stay in the browser. Configuration files can contain private contact details and media, so share them deliberately. Remote URLs contact their hosts and depend on availability, permissions and browser support. Public Google Drive links work only when the host permits access. If an image blocks canvas export or a media URL fails, upload the file directly. The editor accepts raster uploads for photos and icons. It does not inject user SVG markup.
+Choose local photos, skill icons, backgrounds and music in the editor. Each upload lists accepted formats and size limits. The last background uploaded takes priority. When both are attached, use **Use image instead of video** to switch between them. Resumes accept a PDF upload or a public URL, including shared Google Drive links. Previously saved external resources still depend on host permissions and browser support. Local uploads stay in the browser. Configuration files can contain private contact details and media, so share them deliberately.
 
 ## Run locally
 
@@ -36,7 +36,7 @@ python -m http.server 8000 --bind 127.0.0.1
 - `assets/` holds WOFF2 fonts, SVG artwork, portrait, poster, local MP4, audio, resume and attribution files. The browser prioritises the intro resources. The video source attaches only when playback is appropriate.
 - The public [contributions service](https://github-contributions-api.jogruber.de/) supplies the last year of GitHub activity. The card renders saved or embedded data immediately, reuses valid data for 30 minutes and retries failed requests with backoff. Visitors can still use the card if the service is unavailable.
 - IndexedDB stores the saved profile and uploaded media. Local storage holds lightweight preferences and cached calendars by username. Session storage controls intro replay. Clearing site data removes local changes. Export JSON first to keep a backup.
-- The three initial skill icons and the additional local technology marks come from [Devicon](https://github.com/devicons/devicon). The MIT notice is in `assets/images/devicon-license.txt`. Unknown technologies use initials.
+- The technology marks come from [Devicon](https://github.com/devicons/devicon) and the Spring Boot mark comes from [Simple Icons](https://simpleicons.org/). The Devicon MIT notice is in `assets/images/devicon-license.txt`. Unknown technologies use initials or an uploaded icon.
 
 ## Deployment
 
