@@ -1064,7 +1064,7 @@
       pointer-events: none;
       transition: transform var(--transition-fast), opacity var(--transition-fast);
     }
-    .notice:not(:empty) { transform: translate(-50%,0); opacity: 1; }
+    .notice:not(:empty):not(.silent) { transform: translate(-50%,0); opacity: 1; }
     /* Keep the live announcement but let the checkmark carry visual feedback
        when the viewport has no space for a toast below the footer. */
     @media (max-height: 780px) {
@@ -1257,6 +1257,26 @@
     }
     /* Card builder. Keep live previews on the real card. */
     .restoring main { visibility:hidden }
+    #switch-card {
+      position:absolute;
+      top:max(14px,env(safe-area-inset-top));
+      right:max(16px,env(safe-area-inset-right));
+      min-height:44px;
+      padding:0 16px;
+      color:var(--ink);
+      background:var(--surface);
+      border:1px solid var(--line);
+      box-shadow:0 4px 16px #07172e14;
+      font-size:.84rem;
+    }
+    #switch-card svg { width:17px; height:17px; transition:transform var(--transition-smooth) }
+    #switch-card:is(:hover,:focus-visible) svg { transform:rotate(-35deg) }
+    .editing #switch-card { display:none }
+    @media (max-width:850px) {
+      :root:not(.editing) main:has(#switch-card:not([hidden])) {
+        padding-top:calc(max(14px,env(safe-area-inset-top)) + 60px);
+      }
+    }
     #edit {
       color:var(--subtle); flex:none; width:var(--control-size); margin-right:9px;
       isolation:isolate; position:relative;
@@ -1621,6 +1641,10 @@
     </svg>
   </div>
   <main>
+    <button type="button" id="switch-card" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+      <span>View Meet’s card</span>
+    </button>
     <div class="stage">
       <article class="card" aria-labelledby="name">
         <section class="cover" aria-label="GitHub activity for rabadiyameet073">
@@ -1933,6 +1957,17 @@
     let beginMusicEdit, finishMusicEdit;
     let renderActivity, updateVideo, updateMusic, refreshReplay, updateTime;
     const profile = () => draft || applied || defaults;
+    const switchCard=select('#switch-card');
+    // Only change which profile is displayed. The saved card stays in IndexedDB.
+    switchCard.addEventListener('click',()=>{
+      if(!saved || draft || editor.open) return;
+      interruptMovement();
+      resetTilt();
+      applied=applied ? null : saved;
+      paintProfile(profile());
+      window.dispatchEvent(new Event('resize'));
+      announce(applied?'Showing your saved card':'Showing Meet Rabadiya’s card',switchCard);
+    });
     const cardName = p => p.name.trim() || p.short.trim() || 'Your name';
     const initialsOf = p => p.initials.trim() || Array.from((p.short.trim() || p.name.trim()).split(/\s+/)
       .map(s=>Array.from(s)[0]||'').join('')).slice(0,3).join('').toUpperCase() || 'ID';
@@ -2174,6 +2209,10 @@
 
     function paintProfile(p, key='all') {
       const original=p===defaults;
+      if(key==='all' && !draft) {
+        switchCard.hidden=!saved;
+        switchCard.querySelector('span').textContent=original?'Back to my card':'View Meet’s card';
+      }
       root.classList.toggle('custom',!original);
       const needs=(...keys)=>key==='all'||keys.includes(key);
       if (needs('theme','accent')) {
@@ -2350,6 +2389,7 @@
     function announce(message, button) {
       clearTimeout(noticeTimer);
       save.classList.toggle('done', button === save);
+      notice.classList.toggle('silent', button === switchCard);
       notice.textContent = message;
       noticeTimer = setTimeout(() => {
         notice.textContent = '';
@@ -2464,7 +2504,7 @@
     }
 
     const panels=[
-      ()=>hint(applied?'Apply saves changes in this browser.':'Start your own card. Personal details start blank for privacy. Apply saves your card on this device.')+
+      ()=>hint(saved?'Editing your saved card. Apply saves changes in this browser.':'Start your own card. Personal details start blank for privacy. Apply saves your card on this device.')+
         input('name','Full name','text')+pair(input('short','Short name'),input('initials','Initials'))+
         input('mark','Wordmark','text')+
         input('title','Professional title')+input('designation','Designation')+
@@ -2795,7 +2835,7 @@
       if(editor.open) return;
       const before=stage.getBoundingClientRect();
       interruptMovement(); resetTilt(); clearEditorState();
-      draft=start || (applied?clone(applied):fresh());
+      draft=start || (saved?clone(saved):fresh());
       beginMusicEdit?.(!!start);
       editor.classList.remove('peek','leaving'); select('#preview').textContent='Preview';
       root.classList.add('editing');
@@ -3329,7 +3369,7 @@
       }
       beginMusicEdit=importing=>{
         checkpoint={url:sourceURL,enabled,level,position:track.currentTime||cue};
-        if(!applied && !importing) {
+        if(!saved && !importing) {
           draft.audio=sourceURL; draft.playing=enabled; draft.volume=Math.round(level*100);
         }
       };
@@ -4002,6 +4042,7 @@
           ['.calendar','.activity-summary','.activity-footer','.day-night','#music','.availability','.role','.location','.actions','.links']
             .forEach((selector,i) => animate(select(selector),lift,motion.details + i*motion.detailGap,motion.reveal));
           animate(select('#edit'),lift,motion.details+4*motion.detailGap,motion.reveal);
+          if(!switchCard.hidden) animate(switchCard,lift,motion.details+5*motion.detailGap,motion.reveal);
           animate(ambient,fade,motion.shell + 100,1000);
           animate(select('.backdrop'),fade,motion.details,900);
           const skip = layer.querySelector('.intro-skip');

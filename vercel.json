@@ -9,7 +9,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'sha256-7hNMshJqMb0CDH133Bg+U2GSiHBpo7ABg/CwrbKwigA=' 'sha256-HnX3zYQ5bBiFY4nBLGqGqtHNrl0Px4xisDgsp2bPaHw=' 'sha256-vu23jj6frHBhkn6nOPCk6fUXmFGTfHzli5XzpMXE2Fk=' 'sha256-V8c0AUk9oxGA5RQPcZ8OPGg7M1ostcKI7LmYTX0UlgU=' 'sha256-dmGh1LbCm+Uv+LZz6bLdrjGS8Jh7RLm3fjj3gpaQNi0='; style-src 'sha256-hl/RG39rrIKVlw7mAB7V+FFDCwlYSjMKHzMXdvcI85U='; img-src 'self' data: https:; media-src 'self' data: blob: https:; connect-src 'self' https://github-contributions-api.jogruber.de; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+          "value": "default-src 'self'; script-src 'sha256-7hNMshJqMb0CDH133Bg+U2GSiHBpo7ABg/CwrbKwigA=' 'sha256-HnX3zYQ5bBiFY4nBLGqGqtHNrl0Px4xisDgsp2bPaHw=' 'sha256-vu23jj6frHBhkn6nOPCk6fUXmFGTfHzli5XzpMXE2Fk=' 'sha256-49WEvzsqMAkfwQiLQeKCUneyfecjr9CaUygPxIFDX5g=' 'sha256-rXEFLf8C87UC4szk24lCRKrgCyzU4wchfTnVtiIZNS4='; style-src 'sha256-RxpNKxg0ZxWZusw6bpCgklBNed29s0+H9O++lU9PmH0='; img-src 'self' data: https:; media-src 'self' data: blob: https:; connect-src 'self' https://github-contributions-api.jogruber.de; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         },
         {
           "key": "X-Content-Type-Options",
