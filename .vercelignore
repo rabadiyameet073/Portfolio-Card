@@ -1,0 +1,22 @@
+# Keep CLI uploads limited to the same public files as Git deployments.
+.git/
+.gitignore
+.env*
+README.md
+assets/references/
+assets/resume_SE.pdf
+assets/images/meet-avatar.webp
+assets/videos/meet-rabadiya-showreel.mp4
+node_modules/
+dist/
+coverage/
+.cache/
+.lighthouseci/
+*.report.*
+playwright-report/
+test-results/
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/

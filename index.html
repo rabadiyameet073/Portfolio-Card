@@ -8,19 +8,27 @@
   <title>Meet Rabadiya · Software Engineer &amp; Full-Stack Developer</title>
   <meta name="theme-color" content="#F6F2E9">
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg">
-  <!-- Add a self-canonical, og:url and absolute social image URLs once the card has a public address. -->
+  <link rel="canonical" href="https://portfolio-card-rmdu.vercel.app/">
+  <meta property="og:url" content="https://portfolio-card-rmdu.vercel.app/">
+  <meta property="og:image" content="https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp">
+  <meta property="og:image:alt" content="Meet Rabadiya wearing a navy blazer">
+  <meta property="og:image:width" content="1125">
+  <meta property="og:image:height" content="1500">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
   <meta property="og:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL projects, GitHub activity, resume and contact details.">
   <meta property="profile:first_name" content="Meet">
   <meta property="profile:last_name" content="Rabadiya">
   <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp">
+  <meta name="twitter:image:alt" content="Meet Rabadiya wearing a navy blazer">
   <meta name="twitter:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
   <meta name="twitter:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL projects, GitHub activity, resume and contact details.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
+    "url": "https://portfolio-card-rmdu.vercel.app/",
     "name": "Meet Rabadiya · Software Engineer & Full-Stack Developer",
     "inLanguage": "en",
     "mainEntity": {
@@ -28,6 +36,7 @@
       "name": "Meet Rabadiya",
       "givenName": "Meet",
       "familyName": "Rabadiya",
+      "image": "https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp",
       "jobTitle": "Software Engineer & Full-Stack Developer",
       "url": "https://meetrabadiya.dev/",
       "sameAs": [
@@ -44,10 +53,11 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="assets/fonts/syncopate-700.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="assets/fonts/jetbrains-mono-400.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="assets/fonts/space-grotesk-variable.woff2">
-  <link rel="preload" as="image" type="image/svg+xml" href="assets/images/react.svg">
-  <link rel="preload" as="image" type="image/svg+xml" href="assets/images/fastapi.svg">
-  <link rel="preload" as="image" type="image/svg+xml" href="assets/images/postgresql.svg">
-  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="assets/images/meet-original.webp">
+  <link rel="preload" as="image" type="image/svg+xml" fetchpriority="high" href="assets/images/react.svg">
+  <link rel="preload" as="image" type="image/svg+xml" fetchpriority="high" href="assets/images/fastapi.svg">
+  <link rel="preload" as="image" type="image/svg+xml" fetchpriority="high" href="assets/images/postgresql.svg">
+  <link rel="preload" as="image" type="image/webp" href="assets/images/meet-original.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/images/showreel-poster.webp">
   <script>
     const themeColor = document.querySelector('meta[name="theme-color"]');
     // Set the theme before first paint. Storage may be unavailable in private browsing.
@@ -142,7 +152,7 @@
           save(delay, true);
         }
         function refresh() {
-          if (pending) return pending;
+          if (pending || document.hidden) return pending;
           if (Date.now() < next) return null;
           pending = request().finally(() => { pending = null; });
           return pending;
@@ -1241,7 +1251,7 @@
           <header>
             <div class="identity">
               <div class="portrait">
-                <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer" fetchpriority="high" decoding="async" src="assets/images/meet-original.webp">
+                <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer" decoding="async" src="assets/images/meet-original.webp">
               </div>
               <p class="availability">
                 <strong>AveFold</strong> <span>Future Engineer</span>
@@ -1390,7 +1400,15 @@
       window.addEventListener('pageshow', syncPlayback);
       syncPlayback();
     }
-    setupShowreel();
+    // Avoid competing with the measured intro on cold connections. The
+    // poster is already loading, and a slow font cannot block video forever.
+    const introFontBudget = 650;
+    if (root.classList.contains('intro-pending')) {
+      Promise.race([
+        document.fonts.ready,
+        new Promise(resolve => setTimeout(resolve, introFontBudget))
+      ]).then(setupShowreel);
+    } else setupShowreel();
 
     let transition, fallbackTimer;
     function changeTheme() {
@@ -1847,7 +1865,10 @@
         if (!document.hidden) days.refresh()?.then(displayDays);
       });
     }
-    setupActivity();
+    // The cover is hidden during the opening. Give the intro its first frame
+    // before constructing the calendar, without delaying the network request.
+    if (root.classList.contains('intro-pending')) requestAnimationFrame(setupActivity);
+    else setupActivity();
 
     const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
     let frame = 0, targetX = 0, targetY = 0, x = 0, y = 0, strength = 0, over = 0;
@@ -2095,8 +2116,7 @@
         settle: 'cubic-bezier(.25,.8,.25,1)',
         character: 32, technology: 90, flightGap: 65, detailGap: 68,
         brand: 0, name: 300, stack: 630, shell: 1200,
-        move: 1380, flight: 940, details: 1900, reveal: 410,
-        fontBudget: 650
+        move: 1380, flight: 940, details: 1900, reveal: 410
       };
       let active;
       function configureReplay() {
@@ -2286,7 +2306,7 @@
             if (event.key === themeKey || event.key === null) finish();
           });
           // A late or missing font must never leave the interface waiting.
-          fontLimit = setTimeout(finish,motion.fontBudget);
+          fontLimit = setTimeout(finish,introFontBudget);
           const icons = [...document.querySelectorAll('.skill img')];
           const fonts = ['700 28px Syncopate','400 13px "JetBrains Mono"','600 16px "Space Grotesk"'];
           Promise.all([...fonts.map(font=>document.fonts.load(font)), ...icons.map(icon=>icon.decode())])

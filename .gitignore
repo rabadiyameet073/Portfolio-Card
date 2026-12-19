@@ -1,0 +1,34 @@
+# Local credentials and deployment state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.vercel/
+
+# Source material and superseded exports
+/assets/references/
+/assets/resume_SE.pdf
+/assets/images/meet-avatar.webp
+/assets/videos/meet-rabadiya-showreel.mp4
+
+# Development, audits and temporary output
+node_modules/
+dist/
+coverage/
+.cache/
+.lighthouseci/
+*.report.html
+*.report.json
+playwright-report/
+test-results/
+*.log
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
