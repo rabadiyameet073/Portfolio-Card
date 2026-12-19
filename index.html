@@ -4,10 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Meet Rabadiya, Software Engineer &amp; Full-Stack Developer in Gandhinagar, India. Explore my work or save my contact details.">
+  <meta name="description" content="Meet Rabadiya is a software engineer and full-stack developer in Gandhinagar, India. Explore his React, FastAPI and PostgreSQL projects and resume.">
   <title>Meet Rabadiya · Software Engineer &amp; Full-Stack Developer</title>
-  <link rel="icon" href="assets/images/favicon.svg">
+  <meta name="theme-color" content="#F6F2E9">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg">
+  <!-- Add a self-canonical, og:url and absolute social image URLs once the card has a public address. -->
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
+  <meta property="og:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL projects, GitHub activity, resume and contact details.">
+  <meta property="profile:first_name" content="Meet">
+  <meta property="profile:last_name" content="Rabadiya">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
+  <meta name="twitter:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL projects, GitHub activity, resume and contact details.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "name": "Meet Rabadiya · Software Engineer & Full-Stack Developer",
+    "inLanguage": "en",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "Meet Rabadiya",
+      "givenName": "Meet",
+      "familyName": "Rabadiya",
+      "jobTitle": "Software Engineer & Full-Stack Developer",
+      "url": "https://meetrabadiya.dev/",
+      "sameAs": [
+        "https://github.com/rabadiyameet073",
+        "https://www.linkedin.com/in/meet-rabadiya-073-rmdu/"
+      ],
+      "knowsAbout": ["React", "FastAPI", "PostgreSQL"],
+      "homeLocation": {"@type": "Place", "name": "Gandhinagar, Gujarat, India"}
+    }
+  }
+  </script>
+
+  <!-- Start the measured intro's fonts and icons before parsing the inline CSS. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="assets/fonts/syncopate-700.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="assets/fonts/jetbrains-mono-400.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin fetchpriority="high" href="assets/fonts/space-grotesk-variable.woff2">
+  <link rel="preload" as="image" type="image/svg+xml" href="assets/images/react.svg">
+  <link rel="preload" as="image" type="image/svg+xml" href="assets/images/fastapi.svg">
+  <link rel="preload" as="image" type="image/svg+xml" href="assets/images/postgresql.svg">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="assets/images/meet-original.webp">
   <script>
+    const themeColor = document.querySelector('meta[name="theme-color"]');
     // Set the theme before first paint. Storage may be unavailable in private browsing.
     const themeKey = 'meetrabadiya.theme';
     const systemTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -17,6 +59,7 @@
       const theme = choice === 'light' || choice === 'dark'
         ? choice : systemTheme.matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = theme;
+      themeColor.content = theme === 'dark' ? '#000000' : '#F6F2E9';
       const input = document.getElementById('theme');
       if (input && input.checked !== (theme === 'dark')) input.checked = theme === 'dark';
     }
@@ -34,8 +77,88 @@
         document.documentElement.classList.remove('intro-pending');
       }, {once:true});
     }
+
+    // Start the contribution feed during parsing and reuse fresh calendar data.
+    const activity = (() => {
+      const user = 'rabadiyameet073';
+      const minute = 60000;
+      const policy = {fresh: 30 * minute, timeout: 8000, retry: minute, limited: 15 * minute};
+      const dayMs = 86400000;
+      const snapshotStart = Date.UTC(2025, 11, 14);
+      const minimumEnd = '2026-12-19'; // Last day of the embedded calendar.
+
+      function validDays(days) {
+        if (!Array.isArray(days) || days.length < 365 || days.length > 372) return false;
+        const start = Date.parse(days[0]?.date);
+        return Number.isFinite(start) && days.at(-1)?.date >= minimumEnd &&
+          days.every((d, i) => typeof d?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) &&
+            Date.parse(d.date) === start + i * dayMs &&
+            Number.isSafeInteger(d.count) && d.count >= 0 &&
+            Number.isInteger(d.level) && d.level >= 0 && d.level <= 4);
+      }
+
+      function contributionFeed() {
+        const url = 'https://github-contributions-api.jogruber.de/v4/' + user + '?y=last';
+        const key = 'meetrabadiya.activity.v1.' + user + '.days';
+        let cached, next = 0, pending, stale = false;
+        try {
+          const entry = JSON.parse(localStorage.getItem(key));
+          if (entry && validDays(entry.value)) cached = entry.value;
+          stale = entry?.failed === true;
+          if ((cached !== undefined || entry?.failed) && Number.isFinite(entry.next) &&
+              entry.next <= Date.now() + dayMs) next = entry.next;
+        } catch {}
+
+        function save(delay, failed) {
+          stale = failed;
+          next = Date.now() + delay;
+          try { localStorage.setItem(key, JSON.stringify({value:cached, next, failed})); } catch {}
+        }
+        async function request() {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), policy.timeout);
+          let delay = policy.retry;
+          try {
+            const response = await fetch(url, {
+              signal:controller.signal, referrerPolicy:'no-referrer', credentials:'omit', priority:'low'
+            });
+            if (response.status === 429 || response.status === 403) {
+              const retry = response.headers.get('Retry-After');
+              const retryDelay = Number.isFinite(Number(retry)) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
+              const reset = Number(response.headers.get('X-RateLimit-Reset')) * 1000 - Date.now();
+              delay = Math.min(dayMs, Math.max(policy.limited, retryDelay || 0, reset || 0));
+            }
+            if (response.ok) {
+              const {contributions} = await response.json();
+              if (validDays(contributions) && (!cached || contributions.at(-1).date >= cached.at(-1).date)) {
+                cached = contributions.map(({date,count,level}) => ({date,count,level}));
+                save(policy.fresh, false);
+                return cached;
+              }
+            }
+          } catch {
+            // Offline, timed out or invalid JSON. Keep the last known good data.
+          } finally { clearTimeout(timer); }
+          save(delay, true);
+        }
+        function refresh() {
+          if (pending) return pending;
+          if (Date.now() < next) return null;
+          pending = request().finally(() => { pending = null; });
+          return pending;
+        }
+        return {
+          get cached() { return cached; },
+          get stale() { return stale; },
+          refresh, initial:refresh()
+        };
+      }
+
+      return {days:contributionFeed(), dayMs, snapshotStart};
+    })();
   </script>
   <style>
+    /* Design tokens and initial theme */
     :root {
      --font-display:"Syncopate",sans-serif;
      --font-sans:"Space Grotesk",sans-serif;
@@ -94,6 +217,7 @@
       --reel-screen: radial-gradient(ellipse at center, #0917294d, #0207131a 75%);
     }
 
+    /* Base layout, typography and input defaults */
     * { box-sizing: border-box; }
     body, h1, p, ul { margin: 0; }
     body {
@@ -134,6 +258,16 @@
     }
     :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
     [hidden] { display: none !important; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
     /* The opaque card stays independent of the shifting colors of the showreel. */
     .backdrop {
@@ -191,12 +325,31 @@
       color: var(--wire);
       transform: translate(var(--drift-x, 0), var(--drift-y, 0));
     }
-    /* A stationary hit area isolates pointer coordinates from the tilting card. */
+    /* Translation belongs to the stage. The card keeps its own hover and intro transforms. */
     .stage {
       width: min(100%, 474px);
       perspective: 1350px;
       position: relative;
     }
+    main:has(.stage.moved) { overflow: clip; }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      pointer-events: none;
+      box-shadow: 0 26px 46px -10px #0005;
+      opacity: 0;
+      transition: opacity var(--transition-smooth), transform var(--transition-smooth);
+    }
+    .stage.held::before {
+      opacity: 1;
+      transform: translate3d(var(--shadow-x, 0px), var(--shadow-y, 0px), 0);
+      transition-duration: var(--fast), 100ms;
+    }
+    .stage.held { user-select: none; cursor: grabbing; }
+    .stage .card { transition: rotate var(--transition-smooth); }
+    .stage.held .card { rotate: var(--lean, none); transition-duration: 100ms; }
     .card {
       position: relative;
       background: var(--surface);
@@ -228,7 +381,7 @@
                   var(--halo) -80%, transparent 75%), var(--sky);
     }
     [data-theme="dark"] .cover { --cell: #1f2a3b; --subtle: var(--silver); }
-    .activity-header, .activity-summary, .activity-summary h2, .legend, .activity-footer {
+    .activity-header, .activity-summary, .activity-summary .activity-title, .legend, .activity-footer {
       display: flex;
       align-items: center;
     }
@@ -242,8 +395,7 @@
       gap: var(--sm);
       flex-wrap: wrap;
     }
-    .activity-summary h2 {
-      margin: 0;
+    .activity-summary .activity-title {
       font: 600 1rem/1.4 var(--font-sans);
       gap: var(--sm);
       letter-spacing: -.02em;
@@ -274,39 +426,19 @@
     .cover [data-level="4"] { --cell: #a2ffae; }
     .plot rect.selected { stroke: white; stroke-width: 1.8; }
     .activity-footer {
-      container: stats / inline-size;
       justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 0 var(--sm);
-      margin-left: calc(var(--avatar-size) + var(--sm));
+      margin-inline-start: calc(var(--avatar-size) + var(--sm));
       min-height: calc(var(--overlap) + var(--lg));
-      padding-top: var(--xs);
       color: var(--subtle);
+      font-size: clamp(.75rem, 3.6cqi, .875rem);
       font-variant-numeric: tabular-nums;
-    }
-    .activity-footer a { font: inherit; gap: 4px; color: var(--white); }
-    .activity-footer :is(p,a) { font-size: clamp(.6875rem, 5.75cqi, .875rem); }
-    .activity-footer a::before {
-      content: "";
-      height: 1em;
-      width: 1px;
-      margin-right: var(--xs);
-      background: #ffffff40;
-    }
-    .activity-footer svg { width: 15px; height: 15px; }
-    @container stats (max-width: 12rem) {
-      .activity-footer svg { display: none; }
-      .activity-footer a { text-decoration: underline; text-underline-offset: 3px; }
-    }
-    @container stats (max-width: 11rem) {
-      .activity-footer a::before { display: none; }
     }
     .legend { gap: 3px; }
     .legend i { width: 9px; height: 9px; border-radius: 2px; background: var(--cell); }
     .legend i:first-child { margin-left: 3px; }
     .legend i:last-child { margin-right: 3px; }
     @container (max-width: 365px) {
-      .activity-summary h2 { font-size: .875rem; gap: 6px; }
+      .activity-summary .activity-title { font-size: .875rem; gap: 6px; }
       .activity-summary svg { width: 17px; height: 17px; }
       .calendar, .legend, #day-info { font-size: .625rem; }
       .months span:nth-last-child(even) { display: none; }
@@ -317,11 +449,66 @@
       .legend i { width: 7px; height: 7px; }
     }
     @container (max-width: 285px) {
-      .activity-summary h2 { font-size: .8125rem; }
+      .activity-summary .activity-title { font-size: .8125rem; }
       #day-info { font-size: .5625rem; }
     }
 
     .wordmark { margin-inline-end: auto; }
+    /* A recessed slot with a larger hit area. It occupies no header space. */
+    .activity-header .grip {
+      --grip-width: clamp(48px, 17cqi, 70px);
+      position: absolute;
+      inset: 0 auto auto 50%;
+      width: var(--grip-width);
+      margin-inline-start: calc(var(--grip-width) / -2);
+      align-items: flex-start;
+      padding-top: 10px;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      transform: none;
+      border-radius: 8px;
+      outline-offset: -2px;
+      -webkit-touch-callout: none;
+    }
+    .grip-slot {
+      display: grid;
+      place-items: center;
+      width: calc(100% - 6px);
+      height: 13px;
+      border: 1px solid transparent;
+      border-radius: 20px;
+      background: linear-gradient(#040a13,#0c1727) padding-box,
+                  linear-gradient(170deg,#8799ad,#485e78 42%,#a6b8cb 75%,#d7e1eb) border-box;
+      box-shadow: inset 0 3px 4px #000b, 0 1px 0 #f6faff26;
+      color: var(--silver);
+      pointer-events: none;
+      transition: color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .grip-slot svg { width: 23px; height: 7px; stroke-width: 1.5; }
+    .grip:is(:hover,:focus-visible) .grip-slot, .held .grip-slot {
+      color: white;
+      box-shadow: inset 0 2px 3px #0009, 0 0 0 1px #cfeaff70, 0 0 10px #a2ecff30;
+    }
+    .held .activity-header .grip { cursor: grabbing; }
+    .activity-header .grip::after {
+      inset: 29px auto auto 50%;
+      translate: -50% 0;
+      background: var(--cream);
+      color: var(--navy);
+      padding: 4px 8px;
+      font-size: .75rem;
+    }
+    .held .grip[data-tip]::after, .grip[data-tip]:active::after { opacity: 0; }
+    @container (max-width: 320px) {
+      .activity-header .grip { padding-top: 5px; --grip-width: 48px; }
+      .grip-slot { height: 10px; }
+      .grip-slot svg { width: 19px; height: 6px; }
+      .activity-header .grip::after { top: 20px; }
+      /* Keep the slot clickable above the music button's padded hit area. */
+      #music { z-index: 1; }
+      .grip::before { content: ""; position: absolute; inset: 0 0 auto; height: 16px; z-index: 2; }
+    }
     .activity-header {
       --control-size: clamp(30px, 8.3cqi, 34px);
       --accent: #a2ecff;
@@ -508,9 +695,6 @@
     .day-night input:checked ~ .toggle :is(.star--1,.star--2,.star--3) {
       clip-path: ellipse(50% 50%);
     }
-    @media (prefers-reduced-motion: reduce) {
-      .day-night * { transition: none !important; }
-    }
     @media (forced-colors: active) {
       .day-night input { opacity: 1; width: 100%; }
       .day-night .toggle, .switch-rim { visibility: hidden; }
@@ -547,44 +731,36 @@
       top: -61%;
     }
     .availability {
-      --status: #13845e;
-      --metal: linear-gradient(115deg, #abb9c9, #e4eaf0 34%, #a2afbf 67%, #d0d9e4);
-      --badge: linear-gradient(105deg, #e9f0f6, #f9fbfd 72%);
       display: inline-flex;
       align-items: center;
-      gap: .55em;
+      gap: .75em;
       justify-self: end;
       max-width: 100%;
-      color: var(--muted);
-      background: var(--badge) padding-box, var(--metal) border-box;
-      border: 1px solid transparent;
-      padding: 6px 11px;
-      border-radius: 40px;
-      font: 400 clamp(.625rem, 2.85vw, .75rem)/1.3 var(--font-mono);
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: #0b1b33;
+      color: var(--silver);
+      font: 500 clamp(.6875rem, 3vw, .78125rem)/1.25 var(--font-sans);
+      box-shadow: inset 0 1px #ffffff2b, inset 0 -1px #0003;
     }
     [data-theme="dark"] .availability {
-      --status: #69eac0;
-      --metal: linear-gradient(115deg, #647e99, #344c69 34%, #8194ac 67%, #425875);
-      --badge: linear-gradient(105deg, #233d59, #122641 75%);
+      background: #071429;
+      box-shadow: inset 0 1px #bcc6d450, inset 0 -1px #bcc6d422;
     }
-    .availability strong { font: 700 1.15em/1.15 var(--font-sans); color: var(--ink); letter-spacing: -.025em; }
-    .availability .separator { opacity: .72; }
-    .presence {
-      position: relative;
-      flex: none;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--status);
+    .availability strong {
+      display: inline-flex;
+      align-items: center;
+      gap: .65em;
+      color: var(--white);
+      font: 700 1.16em/1.1 var(--font-sans);
+      letter-spacing: -.025em;
     }
-    .presence::before {
+    .availability strong::after {
       content: "";
-      position: absolute;
-      inset: 0;
-      border: 1px solid currentColor;
-      color: var(--status);
-      border-radius: inherit;
-      animation: signal 2.6s var(--ease) infinite;
+      width: 1px;
+      height: 1em;
+      background: repeating-linear-gradient(#bac7d6, #8796ab 1px, #ced6e1 2px);
+      opacity: .7;
     }
     h1 {
       font: 700 clamp(1.1875rem, 5.75vw, 1.75rem)/1.15 var(--font-display);
@@ -789,7 +965,7 @@
       .stage:has(#save.done) + .notice { clip-path: inset(50%); }
     }
 
-    /* Keep the layout usable before, during and after each effect. */
+    /* Interaction states, shared motion and theme reveal */
     @media (hover:hover) and (pointer:fine) {
       button:hover, a:hover { transform: translateY(-3px); }
       .skill:hover, .portfolio:hover, .links a:hover { background: var(--hover); color: var(--ink); }
@@ -812,7 +988,6 @@
     @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
     @keyframes drift { from { transform: translate(-1%, 3%); opacity: .1; } }
     @keyframes check { from { stroke-dashoffset: 26; } }
-    @keyframes signal { from { opacity: .5; transform: scale(.86); } to { opacity: 0; transform: scale(1.85); } }
     @keyframes expand { from { clip-path: circle(0 at var(--origin)); } to { clip-path: circle(var(--reach) at var(--origin)); } }
     @media (prefers-reduced-motion:no-preference) {
       .ambient svg { animation: drift 1500ms var(--ease) backwards; }
@@ -832,13 +1007,15 @@
     ::view-transition-old(day-night) { display: none; }
     ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
     ::view-transition-new(root) { animation: expand var(--theme-duration) var(--wipe) both; }
+    /* Accessibility and responsive adjustments */
     @media (prefers-reduced-motion:reduce) {
       *, *::before, *::after, ::view-transition-new(root) { transition: none !important; animation: none !important; }
       button, a, .skill img, .links svg, .actions svg { transform: none !important; }
     }
     @media (max-width: 465px) {
       .details { padding-bottom: 10px; }
-      .availability { padding: 5px 8px; gap: .45em; }
+      .availability { padding: 6px 9px; gap: .6em; }
+      .availability strong { gap: .52em; }
       .identity { margin-bottom: var(--md); }
       #github { margin-inline-start: -2px; }
       .skill { padding: 6px 10px; font-size: .75rem; gap: 6px; }
@@ -858,13 +1035,7 @@
     }
     @media (max-width: 421px) {
       .links a { min-width: 44px; }
-      .links a span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
+      .links a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .links #github { margin-inline-start: -10px; }
       .links svg { width: 19px; height: 19px; }
       #save { margin-inline-start: auto; padding-inline: 10px; }
@@ -877,7 +1048,7 @@
       .actions svg { width: 18px; }
     }
     @media (max-width: 350px) {
-      .availability { padding-inline: 5px; gap: 3px; letter-spacing: -.035em; }
+      .availability { padding-inline: 7px; }
       .actions a { font-size: .8125rem; gap: 5px; }
       .skills { gap: 4px; }
       .skill { font-size: .6875rem; padding-inline: 5px; gap: 4px; }
@@ -961,10 +1132,7 @@
       padding-inline: .5rem;
     }
     .intro-skip svg { width: 16px; height: 16px; }
-    @media (prefers-reduced-motion: reduce) {
-      .ambient svg { animation: none; }
-      .wordmark { cursor: default; }
-    }
+
 
 
     /* Local font licenses are in assets/fonts/. */
@@ -1017,6 +1185,13 @@
         <section class="cover" aria-label="GitHub activity for rabadiyameet073">
           <div class="activity-header">
             <button type="button" class="wordmark" aria-label="RMDU" disabled><span data-flight="brand">RMDU</span></button>
+            <button type="button" class="grip" data-tip="Drag to move" aria-label="Move profile card"
+                    aria-describedby="move-help" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home" hidden>
+              <span class="grip-slot" aria-hidden="true">
+                <svg viewBox="0 0 23 7"><path d="M1.5 2v3m5-3v3m5-3v3m5-3v3m5-3v3"/></svg>
+              </span>
+            </button>
+            <span id="move-help" class="visually-hidden">Drag or use the arrow keys to move. Press Home, double-click or double-tap to centre.</span>
             <audio id="track" src="assets/Clear_Intent.mp3" preload="none" loop></audio>
             <button type="button" id="music" aria-label="Music, Clear Intent" aria-pressed="false" data-tip="Play Clear Intent" hidden>
               <svg class="solid" viewBox="0 0 16 16" aria-hidden="true">
@@ -1047,7 +1222,7 @@
             </div>
           </div>
           <div class="activity-summary">
-            <h2><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.75.41-1.26.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0C17.19 5.15 18.16 5.46 18.16 5.46c.63 1.6.23 2.78.11 3.08.75.81 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg> GitHub Activity</h2>
+            <p class="activity-title"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.75.41-1.26.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0C17.19 5.15 18.16 5.46 18.16 5.46c.63 1.6.23 2.78.11 3.08.75.81 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg> GitHub Activity</p>
             <span class="legend" aria-hidden="true">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
             <span id="day-info" aria-hidden="true" hidden></span>
           </div>
@@ -1056,27 +1231,20 @@
             <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
             <div class="plot" tabindex="0" role="slider" aria-label="Daily GitHub contributions"
                  aria-valuemin="0" aria-valuemax="370" aria-valuenow="370">
-              <svg aria-hidden="true" preserveAspectRatio="none"></svg>
+              <svg width="530" height="70" aria-hidden="true" preserveAspectRatio="none"></svg>
             </div>
           </div>
-          <div class="activity-footer">
-            <p id="year-total"></p>
-            <a href="https://github.com/rabadiyameet073?tab=repositories" target="_blank" rel="noopener" title="View public repositories">
-              <span id="repo-count">41 repos</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-            </a>
-          </div>
+          <p class="activity-footer" id="year-total"></p>
         </section>
 
         <div class="details">
           <header>
             <div class="identity">
               <div class="portrait">
-                <img width="1125" height="1500" alt="Meet Rabadiya" src="assets/images/meet-original.webp">
+                <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer" fetchpriority="high" decoding="async" src="assets/images/meet-original.webp">
               </div>
               <p class="availability">
-                <span class="presence" aria-hidden="true"></span>
-                <strong>AveFold</strong> <span class="separator">:</span> <span>Future Engineer</span>
+                <strong>AveFold</strong> <span>Future Engineer</span>
               </p>
             </div>
             <h1 id="name"><span data-flight="name">Meet Rabadiya</span></h1>
@@ -1086,8 +1254,9 @@
               <time title="Local time in Gandhinagar"></time>
             </p>
           </header>
+          <h2 class="visually-hidden" id="skills-heading">Technical skills</h2>
           <!-- Original technology marks from Devicon. License in assets/images/. -->
-          <ul class="skills" aria-label="Technical skills">
+          <ul class="skills" aria-labelledby="skills-heading">
             <li>
               <button type="button" class="skill" aria-expanded="false" aria-controls="project-0">
                 <img data-flight="icon" src="assets/images/react.svg" width="19" height="19" alt="">
@@ -1123,6 +1292,7 @@
             </li>
           </ul>
 
+          <h2 class="visually-hidden">Resume, portfolio and contact</h2>
           <div class="actions">
             <a class="resume" href="assets/documents/resume_SE.pdf" target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1130,12 +1300,12 @@
               </svg>
               Resume
             </a>
-            <a class="portfolio" href="https://meetrabadiya.dev/" target="_blank" rel="noopener">
+            <a class="portfolio" aria-label="Portfolio (opens in a new tab)" href="https://meetrabadiya.dev/" target="_blank" rel="noopener">
               Portfolio
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
             </a>
           </div>
-          <nav class="links" aria-label="Connect with Meet">
+          <nav class="links" aria-label="Connect with Meet Rabadiya">
             <a id="github" href="https://github.com/rabadiyameet073" target="_blank" rel="noopener">
               <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.75.41-1.26.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0C17.19 5.15 18.16 5.46 18.16 5.46c.63 1.6.23 2.78.11 3.08.75.81 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
               <span>GitHub</span>
@@ -1166,6 +1336,7 @@
     <div class="notice" role="status" aria-atomic="true"></div>
   </main>
   <script>
+    // Shared DOM handles and browser capabilities
     const select = selector => document.querySelector(selector);
     const root = document.documentElement;
     const tokens = getComputedStyle(root);
@@ -1173,6 +1344,9 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const themeInput = select('#theme');
     const stage = select('.stage');
+    const card = select('.card');
+    const ambient = select('.ambient svg');
+
     // Wait for a visible card before attaching a source, including on local files.
     function setupShowreel() {
       if (navigator.connection?.saveData) return;
@@ -1273,7 +1447,6 @@
 
     // Only one example is open. Keep the project link next in the native tab order.
     const skills = select('.skills');
-    const ambient = select('.ambient svg');
     let ripple;
     function rippleBackground() {
       if (reduced.matches || !ambient.animate) return;
@@ -1326,16 +1499,23 @@
       }, 2000);
     }
 
-    const clock = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
-    });
-    function updateTime() {
-      const now = new Date();
-      select('time').dateTime = now.toISOString();
-      select('time').textContent = clock.format(now) + ' IST';
-      setTimeout(updateTime, 60000 - Date.now() % 60000);
+    function setupLocalTime() {
+      const clock = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
+      });
+      let tick;
+      function updateTime() {
+        clearTimeout(tick);
+        if (document.hidden) return;
+        const now = new Date();
+        select('time').dateTime = now.toISOString();
+        select('time').textContent = clock.format(now) + ' IST';
+        tick = setTimeout(updateTime, 60000 - Date.now() % 60000);
+      }
+      document.addEventListener('visibilitychange', updateTime);
+      updateTime();
     }
-    updateTime();
+    setupLocalTime();
 
     // Reuse the public profile links so the download stays in sync with the card.
     save.addEventListener('click', () => {
@@ -1490,192 +1670,186 @@
     }
     setupMusic();
 
-    // Static artwork moves in layers. No continuous rendering loop while idle.
-    for (let i = 0; i < 32; i++) {
-      const line = document.createElementNS('http://www.w3.org/2000/svg','path');
-      line.setAttribute('d', 'M-60 ' + (330 + i*11) +
-        ' C250 ' + (80 + i*22) + ' 350 ' + (820 - i*7) + ' 720 460' +
-        ' S1190 ' + (850 - i*23) + ' 1500 ' + (520 - i*10));
-      ambient.querySelector('g').append(line);
+    function setupAmbient() {
+      // Static artwork moves in layers. No continuous rendering loop while idle.
+      const wires = document.createDocumentFragment();
+      for (let i = 0; i < 32; i++) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg','path');
+        line.setAttribute('d', 'M-60 ' + (330 + i*11) +
+          ' C250 ' + (80 + i*22) + ' 350 ' + (820 - i*7) + ' 720 460' +
+          ' S1190 ' + (850 - i*23) + ' 1500 ' + (520 - i*10));
+        wires.append(line);
+      }
+      ambient.querySelector('g').append(wires);
     }
+    setupAmbient();
 
-    // The public REST profile supplies the repo count. The public contribution
-    // feed mirrors GitHub's calendar without embedding a GraphQL token in the page.
-    const githubUser = 'rabadiyameet073';
-    const plot = select('.plot');
-    const dayInfo = select('#day-info');
-    const dayFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
-    const monthFormat = new Intl.DateTimeFormat('en-US', {month:'short', timeZone:'UTC'});
-    const dayMs = 86400000;
-    let calendar, selectedDay, activeCell, savedDate;
+    function setupActivity() {
+      // The public contribution feed mirrors GitHub's calendar.
+      const plot = select('.plot');
+      const svg = plot.querySelector('svg');
+      const labels = select('.months');
+      const legend = select('.legend');
+      const dayInfo = select('#day-info');
+      const dayFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+      const monthFormat = new Intl.DateTimeFormat('en-US', {month:'short', timeZone:'UTC'});
+      const {dayMs, days} = activity;
+      let calendar, selectedDay, activeCell, savedDate, offset;
 
-    function renderCalendar(days) {
-      const first = Date.parse(days[0].date);
-      const offset = new Date(first).getUTCDay();
-      const weeks = Math.ceil((days.length + offset) / 7);
-      const months = document.createDocumentFragment();
-      const cells = document.createDocumentFragment();
-      let lastLabel = -4;
-      let total = 0;
-      days.forEach(({date, count, level}, index) => {
-        const column = Math.floor((offset + index) / 7);
-        const row = (offset + index) % 7;
-        const time = first + index * dayMs;
-        if (!Number.isInteger(count) || count < 0 || ![0,1,2,3,4].includes(level) || Date.parse(date) !== time) {
-          throw Error('Invalid contribution data');
-        }
-        total += count;
-        // Reserve three columns for the final month, even in a partial week.
-        if (date.endsWith('-01') || (index === 0 && new Date(first).getUTCDate() <= 7)) {
-          const start = Math.min(weeks - 3, Math.ceil((offset + index) / 7));
-          if (start - lastLabel >= 4) {
-            const label = document.createElement('span');
-            label.style.gridColumn = start + 1;
-            label.textContent = monthFormat.format(time);
-            months.append(label);
-            lastLabel = start;
+      function renderCalendar(days) {
+        const first = Date.parse(days[0].date);
+        offset = new Date(first).getUTCDay();
+        const weeks = Math.ceil((days.length + offset) / 7);
+        const months = document.createDocumentFragment();
+        const cells = document.createDocumentFragment();
+        let lastLabel = -4;
+        let total = 0;
+        days.forEach(({date, count, level}, index) => {
+          const column = Math.floor((offset + index) / 7);
+          const row = (offset + index) % 7;
+          const time = first + index * dayMs;
+          total += count;
+          // Reserve three columns for the final month, even in a partial week.
+          if (date.endsWith('-01') || (index === 0 && new Date(first).getUTCDate() <= 7)) {
+            const start = Math.min(weeks - 3, Math.ceil((offset + index) / 7));
+            if (start - lastLabel >= 4) {
+              const label = document.createElement('span');
+              label.style.gridColumn = start + 1;
+              label.textContent = monthFormat.format(time);
+              months.append(label);
+              lastLabel = start;
+            }
           }
+          const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+          rect.setAttribute('x', 1 + column * 10);
+          rect.setAttribute('y', 1 + row * 10);
+          rect.setAttribute('width', 8);
+          rect.setAttribute('height', 8);
+          rect.setAttribute('rx', 1.6);
+          rect.dataset.level = level;
+          rect.dataset.index = index;
+          cells.append(rect);
+        });
+
+        const inspecting = activeCell?.classList.contains('selected') ?? false;
+        const previous = inspecting ? days.findIndex(d => d.date === calendar[selectedDay].date) : -1;
+        calendar = days;
+        labels.style.setProperty('--weeks', weeks);
+        labels.replaceChildren(months);
+        svg.setAttribute('viewBox', '0 0 ' + weeks*10 + ' 70');
+        svg.replaceChildren(cells);
+        plot.setAttribute('aria-valuemax', days.length - 1);
+        const end = dayFormat.format(Date.parse(days.at(-1).date));
+        const summary = select('#year-total');
+        summary.textContent = total.toLocaleString('en-US') + ' contributions';
+        summary.title = dayFormat.format(first) + ' – ' + end;
+        summary.setAttribute('aria-label', summary.textContent + ' through ' + end);
+        inspectDay(previous >= 0 ? previous : days.length - 1, inspecting);
+      }
+
+      function inspectDay(index, visible = true) {
+        selectedDay = Math.max(0, Math.min(calendar.length - 1, index));
+        const {date, count} = calendar[selectedDay];
+        const when = dayFormat.format(Date.parse(date));
+        plot.setAttribute('aria-valuenow', selectedDay);
+        plot.setAttribute('aria-valuetext', when + ', ' + count + (count === 1 ? ' contribution' : ' contributions'));
+        dayInfo.textContent = !visible && savedDate ? savedDate : when + ' · ' + count;
+        dayInfo.hidden = !visible && !savedDate;
+        legend.hidden = !dayInfo.hidden;
+        activeCell?.classList.remove('selected');
+        activeCell = svg.children[selectedDay];
+        activeCell.classList.toggle('selected', visible);
+      }
+      function pointDay(event) {
+        let index = event.target.dataset.index;
+        if (index === undefined) {
+          // Include the gaps in the hit area on small touch screens.
+          const box = svg.getBoundingClientRect();
+          const column = Math.floor((event.clientX - box.left) / box.width * svg.viewBox.baseVal.width / 10);
+          const row = Math.floor((event.clientY - box.top) / box.height * 7);
+          index = column * 7 + row - offset;
         }
-        const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
-        rect.setAttribute('x', 1 + column * 10);
-        rect.setAttribute('y', 1 + row * 10);
-        rect.setAttribute('width', 8);
-        rect.setAttribute('height', 8);
-        rect.setAttribute('rx', 1.6);
-        rect.dataset.level = level;
-        rect.dataset.index = index;
-        cells.append(rect);
+        if (dayInfo.hidden || Number(index) !== selectedDay || !activeCell.classList.contains('selected')) {
+          inspectDay(Number(index));
+        }
+      }
+      plot.addEventListener('pointermove', pointDay);
+      plot.addEventListener('click', pointDay);
+      plot.addEventListener('focus', () => inspectDay(selectedDay));
+      plot.addEventListener('blur', () => inspectDay(selectedDay, false));
+      plot.addEventListener('pointerleave', () => {
+        if (!plot.matches(':focus-visible')) inspectDay(selectedDay, false);
+      });
+      plot.addEventListener('keydown', event => {
+        const steps = {ArrowLeft:-7, ArrowRight:7, ArrowDown:1, ArrowUp:-1};
+        if (event.key === 'Escape') return inspectDay(selectedDay, false);
+        if (event.key === 'Home') inspectDay(0);
+        else if (event.key === 'End') inspectDay(calendar.length - 1);
+        else if (Object.hasOwn(steps, event.key)) inspectDay(selectedDay + steps[event.key]);
+        else return;
+        event.preventDefault();
       });
 
-      const previous = dayInfo.hidden ? -1 : days.findIndex(d => d.date === calendar?.[selectedDay]?.date);
-      calendar = days;
-      select('.months').style.setProperty('--weeks', weeks);
-      select('.months').replaceChildren(months);
-      const svg = plot.querySelector('svg');
-      svg.setAttribute('viewBox', '0 0 ' + weeks*10 + ' 70');
-      svg.replaceChildren(cells);
-      plot.setAttribute('aria-valuemax', days.length - 1);
-      const end = dayFormat.format(Date.parse(days.at(-1).date));
-      const summary = select('#year-total');
-      summary.textContent = total.toLocaleString('en-US') + ' contributions';
-      summary.title = dayFormat.format(first) + ' – ' + end;
-      summary.setAttribute('aria-label', summary.textContent + ' through ' + end);
-      inspectDay(previous >= 0 ? previous : days.length - 1, !dayInfo.hidden);
-    }
+      // Verified GitHub snapshot, starting on 2025-12-14. Each pair is [count, level].
+      const snapshot = [
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[8,1],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[3,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[5,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[2,1],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[3,1],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[0,0],[2,1],[0,0],[5,1],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[5,1],[1,1],[0,0],[0,0],[1,1],[3,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],
+        [0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[0,0],
+        [0,0],[0,0],[9,1],[2,1],[2,1],[58,4],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[2,1],[1,1],[3,1],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[2,1],[0,0],[5,1],[1,1],[0,0],[1,1],[0,0],[0,0],[2,1],[8,1],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[204,4],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[5,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[6,1],[0,0],[9,1],[6,1],[69,4],[26,2],[6,1],[7,1],[9,1],[33,2],[6,1],[7,1],
+        [1,1],[6,1],[1,1],[7,1],[6,1],[6,1],[6,1],[7,1],[9,1],[6,1],[6,1],[25,2],[10,1],[6,1],
+        [6,1],[7,1],[6,1],[7,1],[6,1],[20,2],[6,1],[9,1],[7,1],[11,1],[6,1],[8,1],[5,1],[4,1],
+        [4,1],[4,1],[4,1],[5,1],[4,1],[4,1],[4,1],[5,1],[239,4],[4,1],[8,1],[6,1],[2,1],[35,3],
+        [15,1],[4,1],[4,1],[4,1],[5,1],[4,1],[4,1],[4,1],[5,1],[17,1],[29,2],[7,1],[1,1],[2,1],
+        [1,1],[6,1],[224,4],[4,1],[4,1],[15,1],[5,1],[0,0],[9,1],[0,0],[8,1],[33,2],[19,2],[25,2],
+        [11,1],[3,1],[2,1],[24,2],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[2,1],[0,0],[0,0],[6,1],[18,2],[0,0],[5,1],[0,0],[0,0],[4,1],[6,1],[0,0],[0,0],
+        [0,0],[10,1],[0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
+        [0,0],[0,0],[0,0],[7,1],[6,1],[2,1],[0,0]
+      ];
+      function displayDays(value) {
+        if (!value) {
+          savedDate = 'As of ' + dayFormat.format(Date.parse(calendar.at(-1).date));
+          if (dayInfo.hidden) inspectDay(selectedDay, false);
+          return;
+        }
+        const inspecting = activeCell?.classList.contains('selected');
+        savedDate = '';
+        // The API frequently returns the same dates and counts. Keep the
+        // existing grid and current keyboard selection when nothing changed.
+        if (calendar && value.length === calendar.length && value[0].date === calendar[0].date &&
+            value.every((d,i) => d.count === calendar[i].count && d.level === calendar[i].level)) {
+          if (!inspecting) inspectDay(selectedDay, false);
+          return;
+        }
+        renderCalendar(value);
+      }
 
-    function inspectDay(index, visible = true) {
-      selectedDay = Math.max(0, Math.min(calendar.length - 1, index));
-      const {date, count} = calendar[selectedDay];
-      const when = dayFormat.format(Date.parse(date));
-      plot.setAttribute('aria-valuenow', selectedDay);
-      plot.setAttribute('aria-valuetext', when + ', ' + count + (count === 1 ? ' contribution' : ' contributions'));
-      dayInfo.textContent = when + ' · ' + count;
-      if (!visible && savedDate) dayInfo.textContent = savedDate;
-      dayInfo.hidden = !visible && !savedDate;
-      select('.legend').hidden = !dayInfo.hidden;
-      activeCell?.classList.remove('selected');
-      activeCell = plot.querySelector('svg').children[selectedDay];
-      activeCell.classList.toggle('selected', visible);
+      displayDays(days.cached ?? snapshot.map(([count, level], i) => ({
+        date: new Date(activity.snapshotStart + i * dayMs).toISOString().slice(0,10), count, level
+      })));
+      if (days.initial) days.initial.then(displayDays);
+      else if (!days.cached || days.stale) displayDays();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) days.refresh()?.then(displayDays);
+      });
     }
-    function pointDay(event) {
-      let index = event.target.dataset.index;
-      if (index === undefined) {
-        // Include the gaps in the hit area on small touch screens.
-        const svg = plot.querySelector('svg');
-        const box = svg.getBoundingClientRect();
-        const column = Math.floor((event.clientX - box.left) / box.width * svg.viewBox.baseVal.width / 10);
-        const row = Math.floor((event.clientY - box.top) / box.height * 7);
-        index = column * 7 + row - new Date(calendar[0].date).getUTCDay();
-      }
-      if (dayInfo.hidden || Number(index) !== selectedDay || !activeCell.classList.contains('selected')) {
-        inspectDay(Number(index));
-      }
-    }
-    plot.addEventListener('pointermove', pointDay);
-    plot.addEventListener('click', pointDay);
-    plot.addEventListener('focus', () => inspectDay(selectedDay));
-    plot.addEventListener('blur', () => inspectDay(selectedDay, false));
-    plot.addEventListener('pointerleave', () => {
-      if (!plot.matches(':focus-visible')) inspectDay(selectedDay, false);
-    });
-    plot.addEventListener('keydown', event => {
-      const steps = {ArrowLeft:-7, ArrowRight:7, ArrowDown:1, ArrowUp:-1};
-      if (event.key === 'Escape') return inspectDay(selectedDay, false);
-      if (event.key === 'Home') inspectDay(0);
-      else if (event.key === 'End') inspectDay(calendar.length - 1);
-      else if (Object.hasOwn(steps, event.key)) inspectDay(selectedDay + steps[event.key]);
-      else return;
-      event.preventDefault();
-    });
-
-    // Verified GitHub snapshot, starting on 2025-12-14. Each pair is [count, level].
-    const snapshot = [
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[8,1],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[3,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[5,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[2,1],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[3,1],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[0,0],[2,1],[0,0],[5,1],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[5,1],[1,1],[0,0],[0,0],[1,1],[3,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],
-      [0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[0,0],
-      [0,0],[0,0],[9,1],[2,1],[2,1],[58,4],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[1,1],[2,1],[1,1],[3,1],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[2,1],[0,0],[5,1],[1,1],[0,0],[1,1],[0,0],[0,0],[2,1],[8,1],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[204,4],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[5,1],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[6,1],[0,0],[9,1],[6,1],[69,4],[26,2],[6,1],[7,1],[9,1],[33,2],[6,1],[7,1],
-      [1,1],[6,1],[1,1],[7,1],[6,1],[6,1],[6,1],[7,1],[9,1],[6,1],[6,1],[25,2],[10,1],[6,1],
-      [6,1],[7,1],[6,1],[7,1],[6,1],[20,2],[6,1],[9,1],[7,1],[11,1],[6,1],[8,1],[5,1],[4,1],
-      [4,1],[4,1],[4,1],[5,1],[4,1],[4,1],[4,1],[5,1],[239,4],[4,1],[8,1],[6,1],[2,1],[35,3],
-      [15,1],[4,1],[4,1],[4,1],[5,1],[4,1],[4,1],[4,1],[5,1],[17,1],[29,2],[7,1],[1,1],[2,1],
-      [1,1],[6,1],[224,4],[4,1],[4,1],[15,1],[5,1],[0,0],[9,1],[0,0],[8,1],[33,2],[19,2],[25,2],
-      [11,1],[3,1],[2,1],[24,2],[1,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[2,1],[0,0],[0,0],[6,1],[18,2],[0,0],[5,1],[0,0],[0,0],[4,1],[6,1],[0,0],[0,0],
-      [0,0],[10,1],[0,0],[0,0],[0,0],[0,0],[0,0],[4,1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],
-      [0,0],[0,0],[0,0],[7,1],[6,1],[2,1],[0,0]
-    ];
-    renderCalendar(snapshot.map(([count, level], i) => ({
-      date: new Date(Date.UTC(2025,11,14) + i * dayMs).toISOString().slice(0,10), count, level
-    })));
-
-    async function refreshActivity(url, update) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
-      try {
-        const response = await fetch(url, {signal:controller.signal, referrerPolicy:'no-referrer'});
-        if (response.ok) return update(await response.json());
-      } catch {
-        // Offline, rate limited or malformed response. Keep the verified data.
-      } finally {
-        clearTimeout(timer);
-      }
-      return false;
-    }
-    refreshActivity('https://api.github.com/users/' + githubUser, profile => {
-      if (profile.login === githubUser && Number.isInteger(profile.public_repos)) {
-        select('#repo-count').textContent = profile.public_repos + ' repos';
-      }
-    });
-    refreshActivity('https://github-contributions-api.jogruber.de/v4/' + githubUser + '?y=last', data => {
-      const days = data.contributions;
-      if (Array.isArray(days) && days.length >= 365 && days.length <= 372 && days.at(-1).date >= calendar.at(-1).date) {
-        renderCalendar(days);
-        return true;
-      }
-      return false;
-    }).then(updated => {
-      if (updated) return;
-      savedDate = 'As of ' + dayFormat.format(Date.parse(calendar.at(-1).date));
-      if (dayInfo.hidden) inspectDay(selectedDay, false);
-    });
-
+    setupActivity();
 
     const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
-    const card = select('.card');
     let frame = 0, targetX = 0, targetY = 0, x = 0, y = 0, strength = 0, over = 0;
     function paint() {
       const style = card.style;
@@ -1703,13 +1877,16 @@
     }
     function resetTilt() {
       targetX = targetY = over = 0;
-      if (root.classList.contains("intro-running") || reduced.matches || !finePointer.matches) {
+      if (stage.classList.contains('held') || document.hidden || root.classList.contains("intro-running") || reduced.matches || !finePointer.matches) {
         cancelAnimationFrame(frame);
+        if (!x && !y && !strength && !frame && card.style.getPropertyValue('--shine')) return;
         x = y = strength = frame = 0;
         paint();
       } else if (!frame && strength) frame = requestAnimationFrame(follow);
     }
     stage.addEventListener('pointermove', event => {
+      if (stage.classList.contains('held') || stage.classList.contains('centering')) return;
+      if (event.target.closest('.grip')) return resetTilt();
       if (root.classList.contains("intro-running") || reduced.matches || !finePointer.matches || event.pointerType === 'touch') return;
       const rect = stage.getBoundingClientRect();
       targetX = 2*(event.clientX-rect.left)/rect.width - 1;
@@ -1734,11 +1911,181 @@
       ripple?.cancel();
       resetTilt();
     });
+
+    function setupMovement() {
+      const grip = select('.grip');
+      const viewport = window.visualViewport;
+      let left = 0, top = 0, drag, lastTap, motion, paintFrame, resizeFrame;
+      const translate = (x, y) => 'translate3d(' + x + 'px,' + y + 'px,0)';
+      const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+
+      // Measure the untilted stage once per gesture, never in the move loop.
+      function bounds() {
+        const box = stage.getBoundingClientRect();
+        const width = viewport?.width ?? root.clientWidth;
+        const height = viewport?.height ?? root.clientHeight;
+        const originX = box.left - left - (viewport?.offsetLeft ?? 0);
+        const originY = box.top - top - (viewport?.offsetTop ?? 0);
+        const gap = 8;
+        // On narrow displays the card can slide aside, leaving the full grip
+        // available. When the card is taller than the screen, keep native scroll.
+        const narrow = width < box.width * 2 + gap * 2;
+        // Leave room for the tooltip as well as the slot at either edge.
+        const inset = narrow ? (box.width - Math.max(grip.offsetWidth, 96)) / 2 : 0;
+        const scrollable = height < box.height + 2 * gap;
+        return {
+          minX: gap - inset - originX,
+          maxX: width - gap - box.width + inset - originX,
+          minY: scrollable ? 0 : gap - originY,
+          maxY: scrollable ? 0 : height - gap - (narrow ? grip.offsetHeight + 12 : box.height) - originY
+        };
+      }
+      function place(x, y, limits) {
+        left = clamp(x, limits.minX, limits.maxX);
+        top = clamp(y, limits.minY, limits.maxY);
+        stage.classList.toggle('moved', Boolean(left || top));
+        stage.style.transform = left || top ? translate(left, top) : '';
+      }
+      function stopReset() {
+        if (!motion) return;
+        // Take over at the interpolated position, even midway through a reset.
+        const transform = getComputedStyle(stage).transform;
+        const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform);
+        left = matrix.m41;
+        top = matrix.m42;
+        stage.style.transform = translate(left, top);
+        motion.onfinish = null;
+        motion.cancel();
+        motion = null;
+        stage.classList.remove('centering');
+      }
+      function centre(animate = true) {
+        if (drag) finish();
+        lastTap = null;
+        stopReset();
+        if (!left && !top) return;
+        const from = translate(left, top);
+        left = top = 0;
+        stage.style.transform = '';
+        if (animate && !reduced.matches && stage.animate) {
+          stage.classList.add('centering');
+          motion = stage.animate([{transform:from},{transform:translate(0,0)}],
+            {duration:duration('--smooth'), easing:'cubic-bezier(.22,1,.36,1)'});
+          motion.onfinish = () => {
+            motion = null;
+            stage.classList.remove('centering','moved');
+          };
+        } else stage.classList.remove('moved');
+      }
+
+      function draw() {
+        paintFrame = 0;
+        const dx = drag.x - drag.startX, dy = drag.y - drag.startY;
+        const oldX = left, oldY = top;
+        place(drag.left + dx, drag.top + dy, drag.bounds);
+        if (reduced.matches) return;
+        const vx = clamp((left - oldX) / 28, -1, 1);
+        const vy = clamp((top - oldY) / 28, -1, 1);
+        card.style.setProperty('--lean', (-vy) + ' ' + vx + ' 0 ' + Math.hypot(vx,vy) * 1.3 + 'deg');
+        stage.style.setProperty('--shadow-x', -vx * 9 + 'px');
+        stage.style.setProperty('--shadow-y', -vy * 7 + 'px');
+      }
+      function move(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        if (!drag.moved && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 3) return;
+        drag.moved = true;
+        if (!paintFrame) paintFrame = requestAnimationFrame(draw);
+      }
+      function finish(event) {
+        if (!drag || (event && event.pointerId !== drag.id)) return;
+        const released = event?.type === 'pointerup';
+        if (released) move(event);
+        if (paintFrame) {
+          cancelAnimationFrame(paintFrame);
+          draw();
+        }
+        const ended = drag;
+        drag = null;
+        if (grip.hasPointerCapture(ended.id)) grip.releasePointerCapture(ended.id);
+        stage.classList.remove('held');
+        card.style.removeProperty('--lean');
+        stage.style.removeProperty('--shadow-x');
+        stage.style.removeProperty('--shadow-y');
+        if (!released || ended.moved || event.pointerType === 'mouse' || event.timeStamp - ended.time > 450) {
+          lastTap = null;
+          return;
+        }
+        if (lastTap && lastTap.type === event.pointerType && event.timeStamp - lastTap.time < 360 &&
+            Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 20) {
+          centre();
+        } else {
+          lastTap = {time:event.timeStamp, type:event.pointerType, x:event.clientX, y:event.clientY};
+        }
+      }
+      grip.addEventListener('pointerdown', event => {
+        if (drag || !event.isPrimary || event.button !== 0) return;
+        grip.setPointerCapture(event.pointerId);
+        stopReset();
+        drag = {id:event.pointerId, time:event.timeStamp, left, top, bounds:bounds(),
+          startX:event.clientX, startY:event.clientY, x:event.clientX, y:event.clientY, moved:false};
+        stage.classList.add('held');
+        resetTilt();
+      });
+      grip.addEventListener('pointermove', move);
+      for (const type of ['pointerup','pointercancel','lostpointercapture']) grip.addEventListener(type, finish);
+      grip.addEventListener('dblclick', () => {
+        if (!motion) centre();
+      });
+      grip.addEventListener('keydown', event => {
+        const delta = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[event.key];
+        if (!delta && event.key !== 'Home' && event.key !== 'Escape') return;
+        event.preventDefault();
+        if (drag) finish();
+        if (!delta) return centre();
+        stopReset();
+        const step = event.shiftKey ? 48 : 16;
+        place(left + delta[0] * step, top + delta[1] * step, bounds());
+      });
+      grip.addEventListener('click', event => {
+        if (event.detail === 0) centre();
+      });
+      // Keyboard users should never have to tab through clipped controls.
+      stage.addEventListener('focusin', event => {
+        if (event.target === grip || (!left && !top) || !event.target.matches(':focus-visible')) return;
+        const rect = event.target.getBoundingClientRect();
+        if (rect.left < 0 || rect.right > root.clientWidth || rect.bottom > innerHeight) centre(false);
+      });
+      function interrupt() {
+        finish();
+        lastTap = null;
+        if (motion) centre(false);
+      }
+      function resize() {
+        interrupt();
+        if ((!left && !top) || resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = 0;
+          if (!drag && !motion) place(left, top, bounds());
+        });
+      }
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', resize);
+      viewport?.addEventListener('resize', resize);
+      window.addEventListener('blur', interrupt);
+      window.addEventListener('pagehide', interrupt);
+      document.addEventListener('visibilitychange', interrupt);
+      reduced.addEventListener('change', interrupt);
+      grip.hidden = false;
+      return interrupt;
+    }
+    const interruptMovement = setupMovement();
   </script>
   <script>
     // A measured first/last transition. Only the visual copies travel. The
     // original text, buttons, accessible names and event bindings stay in place.
-    (() => {
+    function setupIntro() {
       const replay = select('.wordmark');
       const main = select('main');
       const supported = Boolean(Element.prototype.animate && document.fonts && 'inert' in main);
@@ -1832,6 +2179,15 @@
         }
 
         function compose() {
+          // Read the existing layout before inserting the transient glyphs.
+          // Short screens need the skills to move ahead of the heading.
+          const initialWidth = innerWidth, initialHeight = innerHeight;
+          const short = layer.clientHeight < card.offsetHeight;
+          // Until this point nothing has been measured, so a resize while
+          // waiting for fonts uses the new layout without a forced reflow.
+          listen(window,'resize', () => {
+            if (initialWidth !== innerWidth || initialHeight !== innerHeight) finish();
+          });
           const pairs = [];
           function copy(target, parent, start) {
             const visual = target.cloneNode(true);
@@ -1850,9 +2206,6 @@
           const stack = document.createElement('div');
           stack.className = 'intro-stack';
           layer.append(stack);
-          // On short screens the heading travels down through the initial
-          // skill row. Move the icons ahead of it to keep the paths clear.
-          const short = layer.clientHeight < card.offsetHeight;
           const iconStart = ['rotate(-95deg) scale(.55)', 'translateY(.5em) scale(.68)', 'rotate(12deg) scale(.65)'];
           document.querySelectorAll('.skill').forEach((button,index) => {
             const item = document.createElement('div');
@@ -1906,6 +2259,7 @@
         }
 
         try {
+          interruptMovement();
           root.classList.add('intro-running');
           transition?.skipTransition();
           ripple?.cancel();
@@ -1923,10 +2277,6 @@
             }
           });
           listen(window,'wheel',event => event.preventDefault());
-          const initialWidth = innerWidth, initialHeight = innerHeight;
-          listen(window,'resize', () => {
-            if (initialWidth !== innerWidth || initialHeight !== innerHeight) finish();
-          });
           listen(window,'pagehide');
           listen(window,'orientationchange');
           listen(document,'visibilitychange');
@@ -1960,7 +2310,8 @@
           main.animate([{opacity:.85},{opacity:1}],{duration:140});
         } else playIntro();
       }
-    })();
+    }
+    setupIntro();
   </script>
 </body>
 </html>
