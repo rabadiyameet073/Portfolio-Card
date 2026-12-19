@@ -56,7 +56,9 @@
   <link rel="preload" as="image" type="image/svg+xml" fetchpriority="high" href="assets/images/react.svg">
   <link rel="preload" as="image" type="image/svg+xml" fetchpriority="high" href="assets/images/fastapi.svg">
   <link rel="preload" as="image" type="image/svg+xml" fetchpriority="high" href="assets/images/postgresql.svg">
-  <link rel="preload" as="image" type="image/webp" href="assets/images/meet-original.webp">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+        imagesrcset="assets/images/meet-540.webp 540w, assets/images/meet-original.webp 1125w"
+        imagesizes="clamp(195px, 57vw, 258px)">
   <link rel="preload" as="image" type="image/webp" href="assets/images/showreel-poster.webp">
   <script>
     const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -1251,7 +1253,10 @@
           <header>
             <div class="identity">
               <div class="portrait">
-                <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer" decoding="async" src="assets/images/meet-original.webp">
+                <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer"
+                     decoding="async" fetchpriority="high" src="assets/images/meet-original.webp"
+                     srcset="assets/images/meet-540.webp 540w, assets/images/meet-original.webp 1125w"
+                     sizes="clamp(195px, 57vw, 258px)">
               </div>
               <p class="availability">
                 <strong>AveFold</strong> <span>Future Engineer</span>
