@@ -1324,7 +1324,13 @@
     .custom .skills:empty { display:none }
     .custom .location { row-gap:4px }
     .custom .activity-footer { text-align:right }
-    :root { --panel-width: min(436px, 45vw) }
+    :root {
+      --panel-width: min(436px, 45vw);
+      --drawer-open: 720ms;
+      --drawer-close: 580ms;
+      --drawer-in: cubic-bezier(.32,.04,.18,1);
+      --drawer-out: cubic-bezier(.42,0,.26,1);
+    }
     dialog {
       color:var(--ink); background:var(--surface); border:1px solid var(--line);
       padding:0; box-shadow:var(--shadow); font:inherit; overflow-wrap:anywhere;
@@ -1345,7 +1351,13 @@
       height:100dvh; max-height:100dvh; overflow:hidden; border:0; border-left:1px solid var(--line);
     }
     #editor[open] { display:flex; flex-direction:column }
-    #editor::backdrop { background:#08183018 }
+    #editor::backdrop {
+      background:#08183018;
+      transition:opacity var(--drawer-open) var(--drawer-in);
+    }
+    @starting-style { #editor[open]::backdrop { opacity:0 } }
+    #editor.leaving::backdrop { opacity:0; transition:opacity var(--drawer-close) var(--drawer-out) }
+    #editor.leaving { pointer-events:none }
     @keyframes sheet-in { from { transform:translateY(50%); opacity:.4 } }
     .editing main { padding-right:calc(var(--panel-width) + 16px) }
     .editing .stage,.editing .card { transform:none !important }
@@ -1390,6 +1402,7 @@
     #options .hint { margin:8px 12px; border-top:1px solid var(--line); padding-top:10px }
     #options[open] { animation:sheet-in var(--transition-fast) }
     @media(max-width:850px) {
+      :root { --drawer-open:640ms; --drawer-close:520ms }
       #editor { margin:auto 0 0; width:100%; height:76dvh; border:0; border-radius:22px 22px 0 0 }
       .editing main { padding-right:16px; padding-top:10px; align-items:start; min-height:0 }
       .editing .stage { transform:scale(.7)!important; transform-origin:top }
@@ -1452,10 +1465,6 @@
     }
     .footage:has(.show-frame) .studio-background { opacity:0 }
     #editor { overscroll-behavior:contain; height:var(--studio-height,100dvh); top:var(--studio-top,0px); bottom:auto }
-    #editor::backdrop { animation:studio-dim var(--transition-smooth) }
-    #editor.leaving::backdrop { opacity:0; transition:opacity var(--transition-fast); animation:none }
-    #editor.leaving { pointer-events:none }
-    @keyframes studio-dim { from { background:transparent } }
     #editor .panel-head { padding-block:20px 15px }
     .panel-head small { color:var(--muted); margin-bottom:3px; letter-spacing:.14em }
     #editor .panel-foot { box-shadow:0 -6px 18px #00143305 }
@@ -1588,7 +1597,7 @@
     #editor.keyboard .panel-head small { display:none }
     #editor.keyboard .panel-head,#editor.keyboard .panel-foot { padding-block:5px }
     #editor.keyboard #sections { padding-bottom:5px }
-    @media(prefers-reduced-motion:reduce) { #editor::backdrop { animation:none } }
+    @media(prefers-reduced-motion:reduce) { #editor::backdrop { transition:none } }
 
   </style>
 </head>
@@ -2486,15 +2495,15 @@
     // FLIP reads the current visual position before a layout change, including
     // midway through an interrupted transition. The drag transform stays intact.
     const motionMap=new WeakMap();
-    function tween(node,frames,slow=false) {
+    function tween(node,frames,timing={}) {
       motionMap.get(node)?.cancel();
       if(reduced.matches || !node.animate) return;
-      const animation=node.animate(frames,{duration:duration(slow?'--smooth':'--fast'),
-        easing:tokens.getPropertyValue('--studio-ease').trim()});
+      const animation=node.animate(frames,{duration:duration('--fast'),
+        easing:tokens.getPropertyValue('--studio-ease').trim(),...timing});
       motionMap.set(node,animation);
       return animation;
     }
-    function moveFrom(node,before) {
+    function moveFrom(node,before,timing={duration:duration('--smooth')}) {
       if(reduced.matches) return;
       motionMap.get(node)?.cancel();
       const after=node.getBoundingClientRect();
@@ -2503,7 +2512,7 @@
       const dy=before.top-after.top;
       if(Math.abs(dx)+Math.abs(dy)<1 && after.width===before.width) return;
       tween(node,[{translate:dx+'px '+dy+'px',scale:String(before.width/after.width),transformOrigin:'top center'},
-        {translate:'0 0',scale:'1',transformOrigin:'top center'}],true);
+        {translate:'0 0',scale:'1',transformOrigin:'top center'}],timing);
     }
     const smallEditor=matchMedia('(max-width:850px)');
     const tabs=select('#sections');
@@ -2711,9 +2720,6 @@
         if(node.matches('[role=combobox]')) node.before(skillImage(value));
       }
       fields.querySelectorAll('[data-upload]').forEach(fillUpload);
-      if(tab===0 && Intl.supportedValuesOf) {
-        select('#zones').append(...['UTC',...Intl.supportedValuesOf('timeZone')].map(t=>new Option(t,t)));
-      }
       for(const [key,text] of issues) if(panelNumber(key)===tab) {
         issue(key,text);
         const details=fieldNode(key)?.closest('details');
@@ -2749,11 +2755,41 @@
       issues.clear(); closeList(); uploads.clear();
       reportStatus(editStatus,'');
     }
-    function slideDrawer(out=false) {
-      const edge={transform:smallEditor.matches?'translateY(100%)':'translateX(100%)',opacity:.5};
+    // Keep the hundreds of timezone options out of the drawer's first frame.
+    fields.addEventListener('focusin',event=>{
+      if(event.target.dataset.field!=='zone' || !Intl.supportedValuesOf) return;
+      const zones=select('#zones');
+      if(!zones.childElementCount) zones.append(...['UTC',...Intl.supportedValuesOf('timeZone')].map(t=>new Option(t,t)));
+    });
+    function slideDrawer(before,out=false) {
+      if(reduced.matches || !editor.animate) return;
+      const sheet=smallEditor.matches;
+      const edge=sheet?'translate3d(0,100%,0)':'translate3d(100%,0,0)';
+      const timing={
+        duration:duration(out?'--drawer-close':'--drawer-open'),
+        easing:tokens.getPropertyValue(out?'--drawer-out':'--drawer-in').trim()
+      };
+      // Reverse from the visible position, even when Escape interrupts entry.
       const current=getComputedStyle(editor);
-      const frames=out?[{transform:current.transform,opacity:current.opacity},edge]:[edge,{transform:'none',opacity:1}];
-      return tween(editor,frames,true)?.finished.catch(()=>{});
+      const from=out?{transform:current.transform,opacity:current.opacity}:{transform:edge,opacity:0};
+      if(out) {
+        const box=editor.getBoundingClientRect();
+        const shown=sheet?(innerHeight-box.top)/box.height:(innerWidth-box.left)/box.width;
+        timing.duration*=Math.sqrt(Math.max(.08,Math.min(1,shown)));
+      }
+      moveFrom(stage,before,timing);
+      // Keep the surface solid during travel. Fade only the offscreen shadow.
+      const to=out?{transform:edge,opacity:0}:{transform:'none',opacity:1};
+      const frames=[from,{opacity:out ? from.opacity : 1,offset:out ? .93 : .07},to];
+      const slide=tween(editor,frames,{...timing,fill:out?'forwards':'none'});
+      if(!out) {
+        const offset=sheet?'0 10px':'12px 0';
+        [editor.querySelector('.panel-head'),tabs,fields,editor.querySelector('.panel-foot')].forEach((part,i)=>{
+          tween(part,[{translate:offset,opacity:.5},{translate:'0 0',opacity:1}],
+            {duration:timing.duration*.64,delay:timing.duration*(.17+i*.055),fill:'backwards'});
+        });
+      }
+      return slide.finished.catch(()=>{});
     }
     function edit(start) {
       if(editor.open) return;
@@ -2770,9 +2806,9 @@
       showPanel(0); editor.showModal();
       window.scrollTo(0,0);
       paintProfile(draft);
-      fitEditor(); moveFrom(stage,before);
+      fitEditor();
       tabs.classList.add('ready');
-      slideDrawer()?.then(fitEditor);
+      slideDrawer(before)?.then(fitEditor);
       if(!smallEditor.matches) fieldNode('name').focus();
     }
     async function closeEditor(apply) {
@@ -2799,10 +2835,10 @@
       draft=null;
       paintProfile(profile());
       finishMusicEdit?.(apply);
-      window.dispatchEvent(new Event('resize'));
-      moveFrom(stage,before);
-      await slideDrawer(true);
+      await slideDrawer(before,true);
       editor.close(); editor.inert=false;
+      motionMap.get(editor)?.cancel();
+      window.dispatchEvent(new Event('resize'));
       fields.replaceChildren(); listbox.replaceChildren();
       closing=false;
       if(apply) announce('Saved on this device');
@@ -3551,7 +3587,9 @@
           }
           refreshFeed();
         };
-        if (editor.open) timer=setTimeout(start,550);
+        // Only debounce live edits. Restore the cached graph before measuring
+        // the card's final position on the way out of the studio.
+        if (draft) timer=setTimeout(start,550);
         else start();
       };
       renderActivity(profile());
