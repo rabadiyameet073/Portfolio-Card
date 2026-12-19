@@ -8,7 +8,7 @@ A responsive developer profile built with HTML, CSS and JavaScript. The page has
 
 - Select **RMDU** to replay the opening sequence. Click, tap or press Escape to skip. Reloading also replays it.
 - Drag the slot above the contribution graph. Double-click or double-tap to centre the card. With focus on the handle, use the arrow keys to move and Home to reset.
-- Inspect individual contributions with the pointer or keyboard. Select a skill to see its project.
+- Inspect individual contributions with the pointer or keyboard. The three skill cards show React, FastAPI and PostgreSQL.
 - Switch themes, toggle music, open the resume or download a vCard with **Save Card**. Music respects browser playback restrictions and the saved preference.
 
 ## Run locally

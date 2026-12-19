@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Meet Rabadiya is a software engineer and full-stack developer in Gandhinagar, India. Explore his React, FastAPI and PostgreSQL projects and resume.">
+  <meta name="description" content="Meet Rabadiya is a software engineer and full-stack developer in Gandhinagar, India. View his skills, GitHub activity, resume and contact details.">
   <title>Meet Rabadiya · Software Engineer &amp; Full-Stack Developer</title>
   <meta name="theme-color" content="#F6F2E9">
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg">
@@ -16,14 +16,14 @@
   <meta property="og:image:height" content="1500">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
-  <meta property="og:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL projects, GitHub activity, resume and contact details.">
+  <meta property="og:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL skills, GitHub activity, resume and contact details.">
   <meta property="profile:first_name" content="Meet">
   <meta property="profile:last_name" content="Rabadiya">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:image" content="https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp">
   <meta name="twitter:image:alt" content="Meet Rabadiya wearing a navy blazer">
   <meta name="twitter:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
-  <meta name="twitter:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL projects, GitHub activity, resume and contact details.">
+  <meta name="twitter:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL skills, GitHub activity, resume and contact details.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -811,19 +811,21 @@
       border-radius: 50%;
     }
 
-    /* Project disclosures share one anchor, independent of badge width. */
     .skills {
       list-style: none;
-      position: relative;
       display: flex;
       flex-wrap: wrap;
       gap: var(--sm);
       padding: 0;
       margin: 20px 0 var(--xl);
     }
-    .skills li { flex: 1 0 auto; }
     .skill {
-      width: 100%;
+      display: flex;
+      flex: 1 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sm);
+      min-height: 44px;
       padding: 6px 14px;
       background: var(--tint);
       border: 1px solid var(--line);
@@ -832,31 +834,7 @@
     }
     .skill [data-flight] { display: block; flex: none; }
     img[src$="/fastapi.svg"] { background: white; border-radius: 50%; }
-    .skill img { width: 19px; height: 19px; transition: transform var(--transition-spring); }
-    .skill[aria-expanded="true"] { background: var(--hover); border-color: currentColor; }
-    .project {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      position: absolute;
-      z-index: 2;
-      left: 0;
-      right: 0;
-      bottom: calc(100% + 12px);
-      scroll-margin-block: 26px;
-      padding: 0 var(--lg) var(--md);
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: 0 12px 36px -6px #0003;
-      text-align: left;
-      font-size: .9375rem;
-    }
-    .project strong { font-weight: 600; }
-    .project p { grid-area: 2 / 1 / 3 / -1; color: var(--muted); line-height: 1.4; }
-    .project a { font-size: .8125rem; gap: 4px; text-decoration: underline; text-underline-offset: 3px; }
-    .project a:focus-visible { outline-offset: -2px; }
-    .project svg { width: 16px; height: 16px; }
+    .skill img { width: 19px; height: 19px; }
 
     .actions {
       display: grid;
@@ -980,7 +958,7 @@
     /* Interaction states, shared motion and theme reveal */
     @media (hover:hover) and (pointer:fine) {
       button:hover, a:hover { transform: translateY(-3px); }
-      .skill:hover, .portfolio:hover, .links a:hover { background: var(--hover); color: var(--ink); }
+      .portfolio:hover, .links a:hover { background: var(--hover); color: var(--ink); }
       #music:hover { transform: none; color: white; }
       #music:hover::before { background: #ffffff12; border-color: var(--accent); }
       #save:not(.done):hover::before { background: var(--hover); border-color: var(--muted); }
@@ -989,21 +967,15 @@
       .resume:hover svg { transform: translateY(-1px) rotate(-6deg); }
       .portfolio:hover svg { transform: translate(2px,-2px); }
       .links a:hover svg { transform: rotate(-9deg); }
-      .skill:hover img { transform: scale(1.1) rotate(-9deg); }
-      .skills li:first-child .skill:hover img { transform: rotate(90deg); }
       #save:hover .contact-icon { transform: scale(1.1); }
     }
-    .skill:is(:focus-visible,[aria-expanded="true"]) img { transform: scale(1.1) rotate(-9deg); }
-    .skills li:first-child .skill:is(:focus-visible,[aria-expanded="true"]) img { transform: rotate(90deg); }
     :is(a,button):active { transform: scale(.965); transition-duration: 80ms; }
     #save:active, #music:active { transform: scale(.95); }
-    @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
     @keyframes drift { from { transform: translate(-1%, 3%); opacity: .1; } }
     @keyframes check { from { stroke-dashoffset: 26; } }
     @keyframes expand { from { clip-path: circle(0 at var(--origin)); } to { clip-path: circle(var(--reach) at var(--origin)); } }
     @media (prefers-reduced-motion:no-preference) {
       .ambient svg { animation: drift 1500ms var(--ease) backwards; }
-      .project { animation: enter var(--transition-fast); }
       .done .check { stroke-dasharray: 26; animation: check var(--transition-smooth); }
 
       .fallback, .fallback body, .fallback :is(.card,.cover,.actions > *,.skill,.links,.location) {
@@ -1022,7 +994,7 @@
     /* Accessibility and responsive adjustments */
     @media (prefers-reduced-motion:reduce) {
       *, *::before, *::after, ::view-transition-new(root) { transition: none !important; animation: none !important; }
-      button, a, .skill img, .links svg, .actions svg { transform: none !important; }
+      button, a, .links svg, .actions svg { transform: none !important; }
     }
     @media (max-width: 465px) {
       .details { padding-bottom: 10px; }
@@ -1032,7 +1004,6 @@
       #github { margin-inline-start: -2px; }
       .skill { padding: 6px 10px; font-size: .75rem; gap: 6px; }
       .skill img { width: 17px; height: 17px; }
-      .project { padding: 0 12px 10px; font-size: .875rem; }
       .actions { gap: 8px; }
       .actions > * { padding-inline: 8px; font-size: .9rem; }
       .links a { padding: 0 2px; gap: 6px; font-size: .8125rem; }
@@ -1065,8 +1036,6 @@
       .skills { gap: 4px; }
       .skill { font-size: .6875rem; padding-inline: 5px; gap: 4px; }
       .skill img { width: 15px; height: 15px; }
-      .project { font-size: .8125rem; }
-      .project a { font-size: .75rem; }
       .links a { font-size: .75rem; gap: 4px; }
       .location { font-size: .625rem; }
     }
@@ -1272,38 +1241,17 @@
           <h2 class="visually-hidden" id="skills-heading">Technical skills</h2>
           <!-- Original technology marks from Devicon. License in assets/images/. -->
           <ul class="skills" aria-labelledby="skills-heading">
-            <li>
-              <button type="button" class="skill" aria-expanded="false" aria-controls="project-0">
-                <img data-flight="icon" src="assets/images/react.svg" width="19" height="19" alt="">
-                <span data-flight="label">React</span>
-              </button>
-              <div class="project" id="project-0" hidden>
-                <strong>Shopify Liquid Generator</strong>
-                <p>My React editor turns screenshots into Shopify themes.</p>
-                <a href="https://github.com/rabadiyameet073/Shopify-Liquid-Generator" target="_blank" rel="noopener" aria-label="Shopify Liquid Generator on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-              </div>
+            <li class="skill">
+              <img data-flight="icon" src="assets/images/react.svg" width="19" height="19" alt="">
+              <span data-flight="label">React</span>
             </li>
-            <li>
-              <button type="button" class="skill" aria-expanded="false" aria-controls="project-1">
-                <img data-flight="icon" src="assets/images/fastapi.svg" width="19" height="19" alt="">
-                <span data-flight="label">FastAPI</span>
-              </button>
-              <div class="project" id="project-1" hidden>
-                <strong>RMDU Mobiles</strong>
-                <p>I built a FastAPI service to compare and recommend phones.</p>
-                <a href="https://github.com/rabadiyameet073/R.M.D.U.-Mobile-s" target="_blank" rel="noopener" aria-label="RMDU Mobiles on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-              </div>
+            <li class="skill">
+              <img data-flight="icon" src="assets/images/fastapi.svg" width="19" height="19" alt="">
+              <span data-flight="label">FastAPI</span>
             </li>
-            <li>
-              <button type="button" class="skill" aria-expanded="false" aria-controls="project-2">
-                <img data-flight="icon" src="assets/images/postgresql.svg" width="19" height="19" alt="">
-                <span data-flight="label">PostgreSQL</span>
-              </button>
-              <div class="project" id="project-2" hidden>
-                <strong>GopherMart</strong>
-                <p>I used PostgreSQL to manage orders and stock in GopherMart.</p>
-                <a href="https://github.com/rabadiyameet073/GopherMart" target="_blank" rel="noopener" aria-label="GopherMart on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-              </div>
+            <li class="skill">
+              <img data-flight="icon" src="assets/images/postgresql.svg" width="19" height="19" alt="">
+              <span data-flight="label">PostgreSQL</span>
             </li>
           </ul>
 
@@ -1468,8 +1416,6 @@
     });
     window.addEventListener('pageshow', applyTheme);
 
-    // Only one example is open. Keep the project link next in the native tab order.
-    const skills = select('.skills');
     let ripple;
     function rippleBackground() {
       if (reduced.matches || !ambient.animate) return;
@@ -1478,36 +1424,6 @@
         {scale: '1', opacity: 1}, {scale: '1.04', opacity: .65}, {scale: '1', opacity: 1}
       ], {duration: 2 * duration('--smooth'), easing: tokens.getPropertyValue('--ease')});
     }
-    let opened;
-    function setProject(button) {
-      if (opened) {
-        opened.setAttribute('aria-expanded','false');
-        opened.nextElementSibling.hidden = true;
-      }
-      opened = button;
-      if (!button) return;
-      rippleBackground();
-      button.setAttribute('aria-expanded','true');
-      const panel = button.nextElementSibling;
-      panel.hidden = false;
-      // A landscape phone may have room for the badge but not the example above it.
-      panel.scrollIntoView({block: 'nearest', inline: 'nearest'});
-    }
-    skills.addEventListener('click', event => {
-      const button = event.target.closest('.skill');
-      if (button) setProject(opened === button ? null : button);
-    });
-    function dismiss(event) {
-      if (opened && !skills.contains(event.target)) setProject(null);
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && opened) {
-        opened.focus({preventScroll:true});
-        setProject(null);
-      }
-    });
 
     const notice = select('.notice');
     const save = select('#save');
@@ -2181,13 +2097,13 @@
 
         const midX = box => box.left + box.width / 2;
         const midY = box => box.top + box.height / 2;
-        function flight({from, to, visual, start, button}) {
+        function flight({from, to, visual, start, skill}) {
           const dx = midX(to) - midX(from);
           const dy = midY(to) - midY(from);
           const tech = visual.closest('.intro-tech');
           // Bend the two paths around each other: separate horizontally first,
           // then close the vertical gap as the icon and label reach their row.
-          const across = tech ? midX(to) - midX(button.getBoundingClientRect()) : 0;
+          const across = tech ? midX(to) - midX(skill.getBoundingClientRect()) : 0;
           const above = tech ? midY(from) - midY(tech.getBoundingClientRect()) : 0;
           const steps = tech ? 20 : 1;
           const frames = Array.from({length:steps + 1}, (_,i) => {
@@ -2232,19 +2148,19 @@
           stack.className = 'intro-stack';
           layer.append(stack);
           const iconStart = ['rotate(-95deg) scale(.55)', 'translateY(.5em) scale(.68)', 'rotate(12deg) scale(.65)'];
-          document.querySelectorAll('.skill').forEach((button,index) => {
+          document.querySelectorAll('.skill').forEach((skill,index) => {
             const item = document.createElement('div');
             item.className = 'intro-tech';
             stack.append(item);
             const start = motion.stack + index * motion.technology;
             const move = motion.move + (short ? index / 2 : index + 2) * motion.flightGap;
-            const icon = copy(button.querySelector('img'),item,move);
-            const label = copy(button.querySelector('span'),item,move);
+            const icon = copy(skill.querySelector('img'),item,move);
+            const label = copy(skill.querySelector('span'),item,move);
             // The group handles the reveal independently of the flight transforms.
             animate(item, [{opacity:0,transform:'translateY(.7em)'},{opacity:1,transform:'none'}], start, 310);
             animate(icon, [{transform:iconStart[index]},{transform:'none'}], start, 485, motion.settle);
             animate(label, [{opacity:0,transform:'translateY(.6em)'},{opacity:1,transform:'none'}], start+95, 320);
-            animate(button, [{opacity:0, transform:'scale(.86)'},{opacity:1,transform:'none'}],
+            animate(skill, [{opacity:0, transform:'scale(.86)'},{opacity:1,transform:'none'}],
               move + motion.flight * .68, motion.reveal, motion.settle);
           });
 
@@ -2253,7 +2169,7 @@
             const from = visual.getBoundingClientRect();
             const to = target.getBoundingClientRect();
             if (!from.width || !from.height || !to.width || !to.height) return finish();
-            flight({visual, start, from, to, button:target.closest('.skill')});
+            flight({visual, start, from, to, skill:target.closest('.skill')});
           }
           const rise = midY(layer.getBoundingClientRect()) - midY(brand.getBoundingClientRect());
           animate(titles,[{transform:`translateY(${rise}px)`},{transform:'none'}],190,590,motion.settle);
@@ -2289,7 +2205,6 @@
           transition?.skipTransition();
           ripple?.cancel();
           resetTilt();
-          setProject(null);
           main.inert = true;
           layer.className = 'intro-layer';
           layer.innerHTML = '<button type="button" class="intro-skip">Skip intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>';
