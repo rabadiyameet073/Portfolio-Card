@@ -8,9 +8,9 @@
   <title>Meet Rabadiya · Software Engineer &amp; Full-Stack Developer</title>
   <meta name="theme-color" content="#F6F2E9">
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg">
-  <link rel="canonical" href="https://portfolio-card-rmdu.vercel.app/">
-  <meta property="og:url" content="https://portfolio-card-rmdu.vercel.app/">
-  <meta property="og:image" content="https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp">
+  <link rel="canonical" href="https://portfoliocard-rmdu.vercel.app/">
+  <meta property="og:url" content="https://portfoliocard-rmdu.vercel.app/">
+  <meta property="og:image" content="https://portfoliocard-rmdu.vercel.app/assets/images/meet-original.webp">
   <meta property="og:image:alt" content="Meet Rabadiya wearing a navy blazer">
   <meta property="og:image:width" content="1125">
   <meta property="og:image:height" content="1500">
@@ -20,7 +20,7 @@
   <meta property="profile:first_name" content="Meet">
   <meta property="profile:last_name" content="Rabadiya">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp">
+  <meta name="twitter:image" content="https://portfoliocard-rmdu.vercel.app/assets/images/meet-original.webp">
   <meta name="twitter:image:alt" content="Meet Rabadiya wearing a navy blazer">
   <meta name="twitter:title" content="Meet Rabadiya · Software Engineer &amp; Full-Stack Developer">
   <meta name="twitter:description" content="Explore Meet Rabadiya’s React, FastAPI and PostgreSQL skills, GitHub activity, resume and contact details.">
@@ -28,7 +28,7 @@
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    "url": "https://portfolio-card-rmdu.vercel.app/",
+    "url": "https://portfoliocard-rmdu.vercel.app/",
     "name": "Meet Rabadiya · Software Engineer & Full-Stack Developer",
     "inLanguage": "en",
     "mainEntity": {
@@ -36,7 +36,7 @@
       "name": "Meet Rabadiya",
       "givenName": "Meet",
       "familyName": "Rabadiya",
-      "image": "https://portfolio-card-rmdu.vercel.app/assets/images/meet-original.webp",
+      "image": "https://portfoliocard-rmdu.vercel.app/assets/images/meet-original.webp",
       "jobTitle": "Software Engineer & Full-Stack Developer",
       "url": "https://meetrabadiya.dev/",
       "sameAs": [
@@ -65,6 +65,13 @@
     // Set the theme before first paint. Storage may be unavailable in private browsing.
     const themeKey = 'meetrabadiya.theme';
     const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const studioKey='portfolio.studio.v1';
+    let restoring=false;
+    try { restoring=localStorage.getItem(studioKey)==='1'; } catch {}
+    if (restoring) {
+      document.documentElement.classList.add('restoring');
+      setTimeout(()=>document.documentElement.classList.remove('restoring'),3500);
+    }
     let choice;
     try { choice = localStorage.getItem(themeKey); } catch {}
     function applyTheme() {
@@ -90,9 +97,9 @@
       }, {once:true});
     }
 
-    // Start the contribution feed during parsing and reuse fresh calendar data.
+    // Cached feeds are isolated by GitHub handle and started by the active profile.
     const activity = (() => {
-      const user = 'rabadiyameet073';
+
       const minute = 60000;
       const policy = {fresh: 30 * minute, timeout: 8000, retry: minute, limited: 15 * minute};
       const dayMs = 86400000;
@@ -109,7 +116,7 @@
             Number.isInteger(d.level) && d.level >= 0 && d.level <= 4);
       }
 
-      function contributionFeed() {
+      function contributionFeed(user,signal) {
         const url = 'https://github-contributions-api.jogruber.de/v4/' + user + '?y=last';
         const key = 'meetrabadiya.activity.v1.' + user + '.days';
         let cached, next = 0, pending, stale = false;
@@ -128,6 +135,7 @@
         }
         async function request() {
           const controller = new AbortController();
+          signal.addEventListener('abort',()=>controller.abort(),{once:true});
           const timer = setTimeout(() => controller.abort(), policy.timeout);
           let delay = policy.retry;
           try {
@@ -151,7 +159,7 @@
           } catch {
             // Offline, timed out or invalid JSON. Keep the last known good data.
           } finally { clearTimeout(timer); }
-          save(delay, true);
+          if (!signal.aborted) save(delay, true);
         }
         function refresh() {
           if (pending || document.hidden) return pending;
@@ -162,11 +170,11 @@
         return {
           get cached() { return cached; },
           get stale() { return stale; },
-          refresh, initial:refresh()
+          refresh
         };
       }
 
-      return {days:contributionFeed(), dayMs, snapshotStart};
+      return {create:contributionFeed, dayMs, snapshotStart};
     })();
   </script>
   <style>
@@ -1139,6 +1147,196 @@
       font-display: swap;
       src: url(assets/fonts/space-grotesk-variable.woff2) format("woff2");
     }
+    /* Card builder. Keep live previews on the real card. */
+    .restoring main { visibility:hidden }
+    #edit {
+      color:var(--subtle); flex:none; width:var(--control-size); margin-right:9px;
+      isolation:isolate; position:relative;
+    }
+    #edit::before {
+      content:""; position:absolute; width:100%; aspect-ratio:1; border-radius:50%;
+      background:#ffffff08; border:1px solid #bcc6d477; box-sizing:border-box;
+      transition:background var(--transition-fast), border-color var(--transition-fast);
+    }
+    #edit:is(:hover,:focus-visible)::before { border-color:var(--accent); background:#77d9ff14 }
+    #edit svg { width:16px; height:16px }
+    #edit:focus-visible { outline-offset:0 }
+    #edit[data-tip]::after { top:100%; bottom:auto; z-index:4 }
+    #music { margin-inline-end:8px; width:49px }
+    .activity-header .grip { --grip-width:56px }
+    .wordmark { max-width:36%; min-width:0; justify-content:flex-start; overflow-wrap:anywhere }
+    .activity-header > * { flex-shrink:0 }
+    .custom .wordmark { text-align:left }
+    #editor .primary:focus-visible { outline-offset:3px }
+    @container (max-width: 405px) {
+      .activity-header #music { width:var(--control-size); margin-inline-end:7px }
+      #music .equalizer { display:none }
+      #music[aria-pressed=true] .equalizer { display:flex; gap:1px }
+      #music[aria-pressed=true] svg { display:none }
+      #edit { margin-right:7px }
+      .activity-header .grip { --grip-width:46px }
+    }
+    @container (max-width: 345px) {
+      .activity-header .grip { --grip-width:40px }
+      .activity-header .wordmark { max-width:32% }
+      #edit, .activity-header #music { margin-right:5px }
+      .activity-header .day-night { font-size:30px }
+      .activity-header { --control-size:28px }
+    }
+    @container (max-width: 275px) {
+      .activity-header .grip { --grip-width:32px }
+      .activity-header .wordmark { max-width:30% }
+      #edit, .activity-header #music { margin-right:4px }
+      .activity-header .day-night { font-size:26px }
+      .activity-header { --control-size:26px }
+    }
+    .custom .backdrop::after { background:var(--page); opacity:var(--overlay,0) }
+    .custom .portrait { display:grid; place-items:center; background:var(--action); color:var(--on-action) }
+    .custom .portrait img { inset:0; width:100%; height:100%; object-fit:cover }
+    .initials { font:700 clamp(1rem,5vw,1.45rem) var(--font-display); max-width:95%; overflow:hidden }
+    .custom :is(.role,.location span,.availability,.availability strong,.links a,.skill,.skill span) {
+      min-width:0; overflow-wrap:anywhere; max-width:100%
+    }
+    .custom .availability strong:only-child::after,.custom .location span[hidden]+time::before { display:none }
+    .custom .availability { flex-wrap:wrap; justify-content:center }
+    .custom .availability[data-status]::before { content:""; width:7px; height:7px; background:#76eabb; border-radius:50% }
+    .custom .availability[data-status="Busy"]::before { background:#ffc78d }
+    .custom .availability[data-status="Away"]::before { background:#b1bfd1 }
+    .custom .links { justify-content:flex-start; gap:4px 10px }
+    .custom #save { margin-left:auto }
+    .custom .actions a:only-child,.custom .actions:has(a[hidden]) a { grid-column:1/-1 }
+    .custom .actions[hidden]+.links { margin-top:var(--lg) }
+    .custom .intro-stack { max-width:95vw; flex-wrap:wrap; row-gap:12px }
+    .custom .intro-tech { overflow-wrap:anywhere; text-align:center }
+    .custom .intro-tech span { max-width:24vw }
+    .custom .intro-layer { --icon-size:min(8vw,6svh,3rem) }
+    .custom .skill { flex-shrink:1 }
+    .custom .links a { gap:6px }
+    .custom .links a.extra { font-size:.8rem; min-width:auto }
+    .custom .skills:empty { display:none }
+    .custom .location { row-gap:4px }
+    .custom .activity-footer { text-align:right }
+    :root { --panel-width: min(436px, 45vw) }
+    dialog {
+      color:var(--ink); background:var(--surface); border:1px solid var(--line);
+      padding:0; box-shadow:var(--shadow); font:inherit; overflow-wrap:anywhere;
+    }
+    dialog::backdrop { background:#030e2345 }
+    dialog button { color:var(--ink); border-radius:10px; font-size:.875rem; padding:0 12px }
+    dialog button:hover { transform:none; background:var(--hover) }
+    dialog button:disabled { opacity:.5; cursor:default }
+    dialog :focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+    dialog .primary { background:var(--action); color:var(--on-action); padding-inline:20px }
+    dialog .primary:hover { background:var(--action); filter:brightness(1.12) }
+    dialog .bordered { border:1px solid var(--line) }
+    dialog h2 { margin:0; font-size:1.35rem; letter-spacing:-.04em; line-height:1.25 }
+    dialog h3 { font-size:1.02rem; margin:4px 0 0; letter-spacing:-.02em }
+    dialog .hint { font-size:.8125rem; color:var(--muted); line-height:1.5 }
+    #editor {
+      margin:0 0 0 auto; width:var(--panel-width); max-width:100%;
+      height:100dvh; max-height:100dvh; overflow:hidden; border:0; border-left:1px solid var(--line);
+    }
+    #editor[open] { display:flex; flex-direction:column; animation:drawer-in var(--transition-smooth) }
+    #editor::backdrop { background:#08183018 }
+    @keyframes drawer-in { from { transform:translateX(100%); opacity:.5 } }
+    @keyframes sheet-in { from { transform:translateY(50%); opacity:.4 } }
+    .editing main { padding-right:calc(var(--panel-width) + 16px) }
+    .editing .stage,.editing .card { transform:none !important }
+    .editing .notice { display:none }
+    .panel-head,.panel-foot,.edit-row { display:flex; gap:8px; align-items:center }
+    .panel-head { padding:22px 22px 14px; justify-content:space-between }
+    .panel-head small,.group-title {
+      display:block; font:400 .68rem/1.6 var(--font-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)
+    }
+    .panel-head .close { border:1px solid var(--line); border-radius:50%; min-width:40px; min-height:40px; padding:0 }
+    .panel-head .close svg { width:16px; height:16px }
+    #sections { padding:2px 20px 12px; display:flex; gap:3px; border-bottom:1px solid var(--line) }
+    #sections button { flex:auto; min-height:36px; font-size:.81rem; padding:0 6px }
+    #sections [aria-pressed=true] { background:var(--action); color:var(--on-action) }
+    #fields { flex:1; overflow:auto; overscroll-behavior:contain; padding:18px 24px 28px; scrollbar-width:thin }
+    .field-set { display:grid; gap:15px; animation:sheet-in var(--transition-fast) }
+    .field-set h3:not(:first-child) { border-top:1px solid var(--line); padding-top:16px; margin-top:6px }
+    .field-set label,.upload { font-size:.8125rem; font-weight:600; display:grid; gap:6px; min-width:0 }
+    .field-set :is(input,select):not([type=checkbox],[type=range],[type=file]) {
+      border:1px solid var(--line); background:var(--tint); color:var(--ink); font:400 .91rem var(--font-sans);
+      border-radius:9px; padding:10px 12px; width:100%; min-width:0; height:44px;
+    }
+    .field-set select option { background:var(--surface); color:var(--ink) }
+    .field-set input::placeholder { color:var(--muted); opacity:.84 }
+    .field-set .check-field { display:flex; align-items:center; gap:9px; min-height:36px }
+    .field-set input[type=checkbox] { width:18px; height:18px; margin:0 }
+    .field-set input[type=range] { width:100%; min-width:0 }
+    .field-set input { accent-color:var(--ink) }
+    .field-set output { color:var(--muted); font:400 .75rem var(--font-mono); float:right }
+    .field-set .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+    .edit-row > input,.edit-row > label { flex:1; min-width:0 }
+    .edit-row button { padding:0 8px; min-width:35px; border:1px solid var(--line) }
+    .edit-block { display:grid; gap:10px; padding:12px; background:var(--tint); border:1px solid var(--line); border-radius:12px }
+    .upload { position:relative; border:1px dashed var(--muted); padding:10px; border-radius:10px; cursor:pointer; text-align:center }
+    .upload:focus-within { outline:2px solid var(--ink) }
+    #edit-status { padding:8px 22px; font-size:.79rem; background:var(--tint); color:var(--ink) }
+    #edit-status:empty { display:none }
+    .panel-foot { border-top:1px solid var(--line); padding:14px 20px max(env(safe-area-inset-bottom),16px) }
+    .panel-foot button:first-child { margin-inline-end:auto }
+    #preview { display:none }
+    #options { width:min(322px,92vw); padding:10px; border-radius:18px; max-height:90dvh }
+    #options .group-title { margin:8px 12px }
+    #options button { width:100%; justify-content:flex-start; gap:14px; text-align:left }
+    #options button svg { width:18px; height:18px; color:var(--muted) }
+    #options .hint { margin:8px 12px; border-top:1px solid var(--line); padding-top:10px }
+    #options[open] { animation:sheet-in var(--transition-fast) }
+    @media(max-width:850px) {
+      #editor { margin:auto 0 0; width:100%; height:76dvh; border:0; border-radius:22px 22px 0 0 }
+      #editor[open] { animation:sheet-in var(--transition-smooth) }
+      .editing main { padding-right:16px; padding-top:10px; align-items:start; min-height:0 }
+      .editing .stage { transform:scale(.7)!important; transform-origin:top }
+      #preview { display:flex; margin-left:auto }
+      #editor.peek { top:auto; bottom:0; height:74px; max-height:100dvh }
+      #editor.peek > :not(.panel-head) { display:none }
+      #editor.peek .panel-head { padding-block:10px }
+      .editing:has(.peek) main { padding-bottom:95px }
+      .editing:has(.peek) .stage { transform:scale(var(--preview-scale,1))!important }
+      .panel-head { padding:14px 14px 10px; gap:4px }
+      .panel-head h2 { font-size:1.1rem }
+      #sections { padding-inline:10px }
+      #sections button { font-size:.75rem; padding-inline:3px }
+      #fields { padding:16px }
+      .field-set :is(input,select):not([type=checkbox],[type=range],[type=file]) { font-size:1rem }
+      .panel-foot { padding-inline:10px; gap:3px }
+      .panel-foot button { padding:0 10px }
+    }
+    @media(prefers-reduced-motion:reduce) { dialog[open],.field-set { animation:none!important } }
+
+    .upload input { left:0; top:0 }
+    .custom .availability strong { flex:0 1 auto }
+    .custom .availability:has(strong:not(:only-child)) { row-gap:4px }
+    .custom .availability span { max-width:100%; min-width:0 }
+    .custom .links:has(.extra) { gap:2px 7px }
+    .custom .links:has(.extra) a { padding-inline:2px; font-size:.81rem }
+    .custom .links:has(.extra) #github { margin-inline-start:0 }
+    .custom #name span { max-width:100% }
+    .custom .skill span { flex:0 1 auto }
+    .custom .wordmark span { max-width:100% }
+    #edit[data-tip]::after { background:#f6f2e9;color:#102342; right:auto; left:50%; translate:-50% 0 }
+    .field-set summary { cursor:pointer; font-size:.82rem; color:var(--muted) }
+    .field-set details[open] summary { margin-bottom:10px }
+    .field-set .edit-row label { min-width:0 }
+    .field-set .edit-row button { min-height:40px }
+    .field-set > button { border:1px dashed var(--line) }
+    .field-set .edit-row:has(input[data-field$=".name"]) { align-items:end; gap:6px }
+    .field-set .edit-row:has(input[data-field$=".name"]) button { min-height:44px }
+
+    .custom .availability.long { display:grid; align-items:center; text-align:start; column-gap:7px }
+    .custom .availability.long[data-status]::before { grid-column:1; grid-row:1 / span 2 }
+    .custom .availability.long[data-status] > * { grid-column:2 }
+    .custom .availability.long strong::after { display:none }
+    .custom .wordmark.long { font-size:clamp(.65rem,3.2cqi,.825rem) }
+    .custom .wordmark.long span { text-align:start }
+    [data-theme="dark"] .skill img.mono, [data-theme="dark"] .intro-tech img.mono { filter:invert(1) }
+    .custom .plain-cover { padding-bottom:calc(var(--overlap) + var(--lg)) }
+    #editor .panel-foot { flex:none }
+    #editor .panel-head { flex:none }
+    @media(max-height:470px) and (max-width:850px) { #editor:not(.peek) { height:100dvh } }
   </style>
 </head>
 <body>
@@ -1173,6 +1371,9 @@
               </span>
             </button>
             <span id="move-help" class="visually-hidden">Drag or use the arrow keys to move. Press Home, double-click or double-tap to centre.</span>
+            <button type="button" id="edit" data-tip="Customise Card" aria-label="Customise Card" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1L20 7.5a2.83 2.83 0 0 0-4-4L4.5 15z"/></svg>
+            </button>
             <audio id="track" src="assets/Clear_Intent.mp3" preload="none" loop></audio>
             <button type="button" id="music" aria-label="Music, Clear Intent" aria-pressed="false" data-tip="Play Clear Intent" hidden>
               <svg class="solid" viewBox="0 0 16 16" aria-hidden="true">
@@ -1298,6 +1499,29 @@
     </div>
     <div class="notice" role="status" aria-atomic="true"></div>
   </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="panel-head">
+      <div><small>Card studio</small><h2 id="editor-title">Customise Card</h2></div>
+      <button type="button" id="preview" class="bordered">Preview</button>
+      <button type="button" class="close" data-op="cancel" aria-label="Close without applying"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+    <div id="sections" role="group" aria-label="Settings"></div>
+    <div id="fields"></div>
+    <div id="edit-status" role="status"></div>
+    <div class="panel-foot">
+      <button type="button" data-op="clear">Reset</button>
+      <button type="button" data-op="cancel" class="bordered">Cancel</button>
+      <button type="button" data-op="apply" class="primary">Apply</button>
+    </div>
+  </dialog>
+  <dialog id="options" aria-labelledby="options-title">
+    <h2 class="group-title" id="options-title">Save Card</h2>
+    <div id="commands"></div>
+    <p class="hint" id="menu-info" role="status">Saved profiles stay in this browser. Press Escape or tap outside to close.</p>
+    <button type="button" data-command="close">Close</button>
+  </dialog>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+
   <script>
     // Shared DOM handles and browser capabilities
     const select = selector => document.querySelector(selector);
@@ -1310,6 +1534,354 @@
     const card = select('.card');
     const ambient = select('.ambient svg');
 
+
+    // The semantic first-visit markup doubles as the default profile, including
+    // when scripts are unavailable. New profiles never inherit identity fields.
+    const editor = select('#editor'), options = select('#options');
+    const brand = select('.wordmark span'), heading = select('#name span');
+    const portrait = select('.portrait'), originalPhoto = portrait.firstElementChild.cloneNode();
+    const defaultPoster = select('video').poster;
+    const defaults = Object.freeze({
+      name:heading.textContent, short:heading.textContent.split(' ')[0], initials:'MR', mark:brand.textContent,
+      title:select('.role').textContent, designation:'', photo:originalPhoto.getAttribute('src'),
+      zoom:1, x:50, y:50, city:select('.location span').textContent.split(', ')[0], region:'Gujarat',
+      country:select('.location span').textContent.split(', ')[1], zone:'Asia/Kolkata',
+      org:select('.availability strong').textContent, badge:select('.availability span').textContent, status:'',
+      skills:[...document.querySelectorAll('.skill span')].map(node=>({name:node.textContent,icon:''})),
+      github:select('#github').pathname.slice(1), activity:true, email:select('#email').href.slice(7),
+      phone:'+916355692613', linkedin:select('#linkedin').href, portfolio:select('.portfolio').href,
+      resume:select('.resume').getAttribute('href'), socials:[], theme:'system', accent:'#102342',
+      video:select('video').dataset.src, background:select('video').getAttribute('poster'),
+      opacity:47, blur:1.2, brightness:98, overlay:20,
+      audio:select('#track').getAttribute('src'), playing:true, volume:22, intro:true
+    });
+    const clone = value => JSON.parse(JSON.stringify(value));
+    const fresh = () => ({
+      name:'', short:'', initials:'', mark:'', title:'', designation:'', photo:'', zoom:1,x:50,y:50,
+      city:'', region:'', country:'', zone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      org:'', badge:'', status:'', skills:clone(defaults.skills), github:'', activity:true, email:'', phone:'',
+      linkedin:'', portfolio:'', resume:'', socials:[], theme:choice || 'system', accent:'#102342',
+      video:'', background:'', opacity:75, blur:0, brightness:100, overlay:15,
+      audio:'', playing:false, volume:22, intro:true
+    });
+    const limits = {name:90, short:30, initials:4, mark:10, title:110, designation:80, city:60, region:50,
+      country:55, zone:80, org:40, badge:55, github:120, email:180, phone:32};
+    const ranges = {x:[0,100], y:[0,100], zoom:[1,4], opacity:[0,100], brightness:[10,160],
+      overlay:[0,100], blur:[0,18], volume:[0,100]};
+    const choices = {theme:['system','light','dark'], status:['','Available','Busy','Away']};
+    const types = {photo:'image',background:'image',resume:'pdf',video:'video',audio:'audio',icon:'image'};
+    const formats = {image:['image/png','image/jpeg','image/webp'], pdf:['application/pdf'],
+      video:['video/mp4','video/webm'], audio:['audio/mpeg','audio/mp4','audio/ogg','audio/wav','audio/webm']};
+    const maxMB = {photo:5, icon:1, background:8, resume:10, video:30, audio:12};
+    const clean = (str,length=2048) => typeof str==='string' && str.length<=length && !/[\u0000-\u001f\u007f]/.test(str);
+    function web(value) {
+      if (!clean(value) || !/^https:\/\//i.test(value)) return '';
+      try {
+        const u = new URL(value);
+        return !u.username && !u.password && u.protocol==='https:' ? u.href : '';
+      } catch { return ''; }
+    }
+    function githubUser(value) {
+      const match = value.trim().match(/^(?:https?:\/\/(?:www\.)?github\.com\/|@)?([a-z\d](?:[a-z\d-]{0,37}[a-z\d])?)\/?$/i);
+      return match && !match[1].includes('--') ? match[1] : '';
+    }
+    function source(value,key) {
+      if (!value) return '';
+      if (value.startsWith('data:')) return value; // Only assigned after file validation.
+      const url = web(value);
+      if (!url) return '';
+      const u = new URL(url);
+      if (u.hostname!=='drive.google.com') return url;
+      const id = u.pathname.match(/\/file\/d\/([\w-]+)/)?.[1] || u.searchParams.get('id');
+      if (!id || !/^[\w-]{10,150}$/.test(id)) return '';
+      return key==='resume' ? 'https://drive.google.com/file/d/'+id+'/view'
+        : 'https://drive.usercontent.google.com/download?export=download&id='+id;
+    }
+    function error(message) { throw new Error(message); }
+    function checkBytes(bytes, type) {
+      const sig = String.fromCharCode(...bytes.slice(0,16));
+      return ({
+        'image/png':sig.startsWith('\x89PNG\r\n\x1a\n'), 'image/jpeg':sig.startsWith('\xff\xd8\xff'),
+        'image/webp':sig.startsWith('RIFF') && sig.slice(8,12)==='WEBP',
+        'application/pdf':sig.startsWith('%PDF-'), 'video/mp4':sig.slice(4,8)==='ftyp',
+        'audio/mp4':sig.slice(4,8)==='ftyp', 'audio/ogg':sig.startsWith('OggS'),
+        'audio/wav':sig.startsWith('RIFF') && sig.slice(8,12)==='WAVE',
+        'audio/mpeg':sig.startsWith('ID3') || bytes[0]===255 && (bytes[1]&224)===224,
+        'audio/webm':sig.startsWith('\x1aE\xdf\xa3'), 'video/webm':sig.startsWith('\x1aE\xdf\xa3')
+      })[type];
+    }
+    function checkData(value,key) {
+      const type = value.slice(5,value.indexOf(';'));
+      if (!formats[types[key]].includes(type) || !value.startsWith('data:'+type+';base64,') ||
+          value.length>maxMB[key]*1398102+64) error('Invalid or oversized '+key+' file.');
+      const bytes = value.slice(value.indexOf(',')+1);
+      if (bytes.length%4 || /[^a-zA-Z0-9+/=]/.test(bytes) || /=[^=]|===/.test(bytes) ||
+          bytes.slice(0,-2).includes('=') ||
+          !checkBytes(Uint8Array.from(atob(bytes.slice(0,32)),c=>c.charCodeAt(0)),type)) error('Invalid '+key+' file.');
+    }
+    function validate(candidate) {
+      const p = fresh();
+      if (!candidate || typeof candidate!=='object' || Array.isArray(candidate)) error('Invalid profile.');
+      for (const key of Object.keys(p)) {
+        const v = candidate[key];
+        if (typeof v!==typeof p[key]) error('Missing or invalid field: '+key);
+        if (key==='skills' || key==='socials') {
+          const skills = key==='skills';
+          if (!Array.isArray(v) || v.length>(skills ? 9:5)) error('Invalid '+key+' list.');
+          p[key] = v.map(row=>{
+            if (!clean(row?.name,32) || !row.name.trim()) error('Enter a name for every item in '+key+'.');
+            const name=row.name.trim();
+            if (!skills) {
+              if (!web(row.url)) error('Use an HTTPS address for '+name+'.');
+              return {name,url:web(row.url)};
+            }
+            if (typeof row.icon!=='string') error('Invalid icon.');
+            if (row.icon.startsWith('data:')) checkData(row.icon,'icon');
+            else if (row.icon && !web(row.icon)) error('Use an HTTPS icon URL or upload an image.');
+            return {name,icon:row.icon};
+          });
+          continue;
+        }
+        if (typeof v==='string') {
+          if (types[key] && v.startsWith('data:')) checkData(v,key);
+          else if (!clean(v,limits[key])) error('Invalid or long field: '+key);
+          else if (types[key] && v && !source(v,key)) error('Use a valid HTTPS URL or upload for '+key+'.');
+          else if (['linkedin','portfolio'].includes(key) && v && !web(v)) error('Use an HTTPS address for '+key+'.');
+        }
+        if (ranges[key] && (!Number.isFinite(v) || v<ranges[key][0] || v>ranges[key][1])) error('Invalid '+key+'.');
+        if (choices[key] && !choices[key].includes(v)) error('Invalid '+key+'.');
+        p[key]=typeof v==='string' ? v.trim() : v;
+      }
+      if (!p.name) error('Enter your full name in Profile.');
+      if (p.github && !githubUser(p.github)) error('Check the GitHub username or profile URL.');
+      if (p.email && !/^[^\s@?#:]+@[^\s@?#:]+\.[^\s@?#:]+$/.test(p.email)) error('Check your email address.');
+      if (p.phone && !/^\+?[\d ().-]{5,32}$/.test(p.phone)) error('Check your phone number.');
+      if (!/^#[0-9a-f]{6}$/i.test(p.accent)) error('Invalid accent colour.');
+      try { if (p.zone) new Intl.DateTimeFormat('en',{timeZone:p.zone}); } catch { error('Choose a valid timezone.'); }
+      return p;
+    }
+    let applied=null, draft=null, saved=null, lastTheme=choice;
+    let renderActivity, updateVideo, updateMusic, refreshReplay, updateTime;
+    const profile = () => draft || applied || defaults;
+    const cardName = p => p.name.trim() || p.short.trim() || 'Your name';
+    const initialsOf = p => p.initials.trim() || Array.from((p.short.trim() || p.name.trim()).split(/\s+/)
+      .map(s=>Array.from(s)[0]||'').join('')).slice(0,3).join('').toUpperCase() || 'ID';
+    const fullRole = p => [p.title,p.designation].filter(Boolean).join(' · ');
+    const socialGithub = p => githubUser(p.github) ? 'https://github.com/'+githubUser(p.github) : '';
+    function dbAction(action,value) {
+      return new Promise((resolve,reject)=>{
+        const open = indexedDB.open(studioKey,1);
+        open.onupgradeneeded=()=>open.result.createObjectStore('profiles');
+        open.onerror=open.onblocked=()=>reject(new Error('Local storage unavailable.'));
+        open.onsuccess=()=>{
+          const db=open.result;
+          const tx=db.transaction('profiles',action==='get'?'readonly':'readwrite');
+          const store=tx.objectStore('profiles');
+          const request=action==='put'?store.put(value,'saved'):store[action]('saved');
+          tx.oncomplete=()=>{ db.close(); resolve(request.result); };
+          tx.onabort=()=>{ db.close(); reject(tx.error); };
+        };
+      });
+    }
+
+    const builtinSkills = new Set('javascript typescript python html5 css3 nodejs vuejs vitejs svelte nextjs java mysql mongodb redis docker kubernetes git go rust cplusplus csharp flutter kotlin swift figma tailwindcss django linux firebase graphql express php dotnetcore amazonwebservices react fastapi postgresql'.split(' '));
+    const aliases = new Map(Object.entries({js:'javascript',ts:'typescript',reactjs:'react',vue:'vuejs',
+      node:'nodejs',postgres:'postgresql',html:'html5',css:'css3',next:'nextjs',py:'python',golang:'go',
+      'c++':'cplusplus','c#':'csharp',net:'dotnetcore',aws:'amazonwebservices',tailwind:'tailwindcss',vite:'vitejs'}));
+    function fallbackIcon(name) {
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=64;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#526989'; ctx.fillRect(0,0,64,64);
+      ctx.fillStyle='white'; ctx.font='bold 31px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(Array.from(name.toUpperCase()).slice(0,2).join('')||'?',32,43,60);
+      return canvas.toDataURL();
+    }
+    function make(tag,classes,text) {
+      const node=document.createElement(tag);
+      if (classes) node.className=classes;
+      if (text) node.textContent=text;
+      return node;
+    }
+    function mediaError(key) {
+      const msg=key+' unavailable. Use a local upload or a public direct link.';
+      if (editor.open) select('#edit-status').textContent=msg;
+      else if (profile()!==defaults) announce(msg);
+    }
+    function drawSkills(skills) {
+      const list=select('.skills');
+      list.replaceChildren(...skills.filter(s=>s.name.trim()).map(({name,icon})=>{
+        const item=make('li','skill'), image=new Image(19,19), label=make('span','',name);
+        const id=name.toLowerCase().replace(/[.\s-]/g,'');
+        const slug=aliases.get(id)||id;
+        if (!icon && ['express','rust','nextjs','linux'].includes(slug)) image.classList.add('mono');
+        image.alt=''; image.dataset.flight='icon'; label.dataset.flight='label';
+        image.onerror=()=>{ image.onerror=null; image.src=fallbackIcon(name); if(icon) mediaError('Skill icon'); };
+        image.src=source(icon,'icon') || (builtinSkills.has(slug) ? 'assets/images/'+slug+'.svg' : fallbackIcon(name));
+        item.append(image,label);
+        return item;
+      }));
+      select('#skills-heading').hidden=!list.childElementCount;
+    }
+    function link(node,url) {
+      node.hidden=!url;
+      if (url) node.href=url;
+      else node.removeAttribute('href');
+    }
+    // A PDF data URL cannot navigate a top-level tab. Give the browser a Blob URL.
+    let pdfBlob, previousPDF;
+    function resumeURL(p) {
+      if (p===defaults) return p.resume;
+      if (previousPDF!==p.resume) {
+        if (pdfBlob) URL.revokeObjectURL(pdfBlob);
+        previousPDF=p.resume; pdfBlob=null;
+        if (p.resume.startsWith('data:application/pdf;base64,')) {
+          const bin=atob(p.resume.split(',')[1]);
+          const bytes=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+          pdfBlob=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+        }
+      }
+      return pdfBlob || source(p.resume,'resume');
+    }
+    function drawLinks(p) {
+      link(select('#github'),socialGithub(p));
+      link(select('#linkedin'),web(p.linkedin));
+      link(select('#email'),p.email ? 'mailto:'+encodeURIComponent(p.email).replace('%40','@') : '');
+      link(select('.portfolio'),web(p.portfolio));
+      link(select('.resume'),resumeURL(p));
+      select('.actions').hidden=!select('.actions a[href]');
+      select('.links').setAttribute('aria-label','Connect with '+cardName(p));
+      document.querySelectorAll('.links .extra').forEach(node=>node.remove());
+      for(const row of p.socials) {
+        if (!row.name || !web(row.url)) continue;
+        const a=make('a','extra',row.name);
+        a.href=web(row.url); a.rel='noopener noreferrer'; a.target='_blank';
+        save.before(a);
+      }
+    }
+    const metaNodes=[...document.querySelectorAll('meta[name=description],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"]')];
+    const oldMeta=metaNodes.map(node=>node.content);
+    const linkedData=select('script[type="application/ld+json"]');
+    const defaultSchema=linkedData.textContent, defaultTitle=document.title;
+    function metadata(p) {
+      const original=p===defaults;
+      document.title=original ? defaultTitle : [cardName(p),fullRole(p)].filter(Boolean).join(' · ');
+      metaNodes.forEach((node,i)=>{
+        const key=node.getAttribute('property')||node.name;
+        node.content=original ? oldMeta[i] : key.endsWith('title') ? document.title :
+          key.endsWith('description') ? fullRole(p) : key.endsWith(':image') ? web(p.photo) : '';
+      });
+      linkedData.textContent=original ? defaultSchema : JSON.stringify({
+        '@context':'https://schema.org','@type':'ProfilePage',name:document.title,
+        mainEntity:{'@type':'Person',name:cardName(p),jobTitle:fullRole(p),url:web(p.portfolio),
+          sameAs:[socialGithub(p),web(p.linkedin)].filter(Boolean),knowsAbout:p.skills.map(s=>s.name)}
+      });
+    }
+    function drawIdentity(p) {
+      heading.textContent=cardName(p);
+      brand.textContent=p.mark.trim() || p.short.trim().slice(0,10) || initialsOf(p);
+      brand.parentElement.classList.toggle('long',brand.textContent.length>5);
+      const role=select('.role'), place=select('.location span');
+      role.textContent=fullRole(p); role.hidden=!role.textContent;
+      const city=[p.city,p.region && p!==defaults?p.region:'',p.country].filter(Boolean).join(', ');
+      place.lastChild.textContent=city || ' '; place.hidden=!city;
+      select('time').hidden=!p.zone;
+      select('time').title='Local time '+(p.city?'in '+p.city:p.zone);
+      select('.location').hidden=!city&&!p.zone;
+      updateTime?.();
+      const badge=select('.availability');
+      badge.replaceChildren();
+      badge.classList.toggle('long',[p.org,p.badge,p.status].join('').length>28);
+      if (p.org) badge.append(make('strong','',p.org));
+      if (p.badge || p.status) badge.append(make('span','',[p.badge,p.status].filter(Boolean).join(' · ')));
+      if (p.status) badge.dataset.status=p.status; else delete badge.dataset.status;
+      badge.hidden=!badge.childElementCount;
+      refreshReplay?.();
+    }
+    function drawPhoto(p) {
+      if(p===defaults) {
+        if (portrait.querySelector('.initials')) portrait.replaceChildren(originalPhoto.cloneNode());
+        return;
+      }
+      let letters=portrait.querySelector('.initials');
+      if (!letters) {
+        letters=make('span','initials'); letters.setAttribute('aria-hidden','true');
+        portrait.replaceChildren(letters);
+      }
+      letters.textContent=initialsOf(p);
+      const url=source(p.photo,'photo');
+      let img=portrait.querySelector('img');
+      if (!url) { img?.remove(); letters.hidden=false; return; }
+      if (!img || img.getAttribute('src')!==url) {
+        img=new Image();
+        const photo=img;
+        photo.onerror=()=>{ if(photo.isConnected){photo.remove();letters.hidden=false;mediaError('Portrait');} };
+        photo.onload=()=>{ if(photo.isConnected) letters.hidden=true; };
+        photo.src=url;
+        letters.hidden=false; portrait.replaceChildren(letters,img);
+      }
+      img.alt='Portrait of '+cardName(p);
+      img.style.objectPosition=p.x+'% '+p.y+'%';
+      img.style.transformOrigin=img.style.objectPosition;
+      img.style.transform='scale('+p.zoom+')';
+    }
+    let posterGeneration=0, previousPoster;
+    function drawMedia(p) {
+      const original=p===defaults, bg=select('.backdrop'), film=select('.footage');
+      for(const [key,value] of Object.entries({'--reel-blur':p.blur+'px','--reel-opacity':p.opacity/100,
+          '--reel-brightness':p.brightness/100,'--overlay':p.overlay/100})) {
+        if(original) bg.style.removeProperty(key); else bg.style.setProperty(key,value);
+      }
+      const src=original?p.video:source(p.video,'video'), poster=original?defaultPoster:source(p.background,'background');
+      const video=select('video');
+      if (video.dataset.src!==src) {
+        video.pause(); video.removeAttribute('src'); video.classList.remove('show-frame');
+        video.dataset.src=src; video.load();
+        updateVideo?.();
+      }
+      updateMusic?.(p);
+      if(previousPoster===poster) return;
+      previousPoster=poster;
+      const token=++posterGeneration;
+      if(original) { film.style.removeProperty('background-image'); video.poster=poster; }
+      else {
+        film.style.backgroundImage='none'; video.removeAttribute('poster');
+        if(poster) {
+          const image=new Image();
+          image.onload=()=>{ if(token===posterGeneration) film.style.backgroundImage='url("'+poster+'")'; };
+          image.onerror=()=>{ if(token===posterGeneration) mediaError('Background'); };
+          image.src=poster;
+        }
+      }
+    }
+    function paintProfile(p, key='all') {
+      const original=p===defaults;
+      root.classList.toggle('custom',!original);
+      const needs=(...keys)=>key==='all'||keys.includes(key);
+      if (needs('theme','accent')) {
+        choice=original ? lastTheme : p.theme==='system'? null:p.theme;
+        applyTheme();
+        if (original) ['--action','--on-action','--sky'].forEach(k=>card.style.removeProperty(k));
+        else {
+          const [r,g,b]=p.accent.match(/\w\w/g).map(hex=>{
+            const c=parseInt(hex,16)/255;
+            return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
+          });
+          card.style.setProperty('--action',p.accent);
+          card.style.setProperty('--on-action',r*.2126+g*.7152+b*.0722>.179?'#000':'#fff');
+          card.style.setProperty('--sky','color-mix(in srgb,'+p.accent+' 46%,#061325)');
+        }
+      }
+      if (needs('name','short','initials','mark','title','designation','city','region','country','zone','org','badge','status','intro')) drawIdentity(p);
+      if (needs('name','short','initials','photo','x','y','zoom')) drawPhoto(p);
+      if (needs('skills')) drawSkills(p.skills);
+      if (needs('name','email','github','linkedin','portfolio','resume','socials')) drawLinks(p);
+      if (needs('github','activity')) renderActivity?.(p);
+      if (needs('video','background','audio','playing','volume','brightness','blur','opacity','overlay')) drawMedia(p);
+      if (needs('name','title','designation','skills','github','linkedin','portfolio','photo')) metadata(p);
+    }
+
     // Wait for a visible card before attaching a source, including on local files.
     function setupShowreel() {
       if (navigator.connection?.saveData) return;
@@ -1317,7 +1889,7 @@
       let inView = !('IntersectionObserver' in window);
 
       function canPlay() {
-        return inView && !document.hidden && !reduced.matches && !video.error;
+        return video.dataset.src && inView && !document.hidden && !reduced.matches && !video.error;
       }
       function fallback() {
         video.classList.remove('show-frame');
@@ -1339,7 +1911,8 @@
         if (!canPlay()) return video.pause();
         video.classList.add('show-frame');
       });
-      video.addEventListener('error', fallback);
+      updateVideo=syncPlayback;
+      video.addEventListener('error',()=>{ fallback(); if(video.dataset.src) mediaError('Video'); });
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
           inView = entries.at(-1).isIntersecting;
@@ -1356,12 +1929,14 @@
     // Avoid competing with the measured intro on cold connections. The
     // poster is already loading, and a slow font cannot block video forever.
     const introFontBudget = 650;
-    if (root.classList.contains('intro-pending')) {
-      Promise.race([
-        document.fonts.ready,
-        new Promise(resolve => setTimeout(resolve, introFontBudget))
-      ]).then(setupShowreel);
-    } else setupShowreel();
+    function startFilm() {
+      if (root.classList.contains('intro-pending')) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise(resolve => setTimeout(resolve, introFontBudget))
+        ]).then(setupShowreel);
+      } else setupShowreel();
+    }
 
     let transition, fallbackTimer;
     function changeTheme() {
@@ -1393,7 +1968,13 @@
     }
     themeInput.addEventListener('change', () => {
       choice = themeInput.checked ? 'dark' : 'light';
-      try { localStorage.setItem(themeKey, choice); } catch {}
+      if(applied) {
+        applied.theme=choice;
+        if(applied===saved) { try { localStorage.setItem(studioKey+'.theme',choice); } catch {} }
+      } else {
+        lastTheme=choice;
+        try { localStorage.setItem(themeKey, choice); } catch {}
+      }
       changeTheme();
     });
     // During a view transition Chromium can hit-test the root snapshot instead
@@ -1411,7 +1992,9 @@
     });
     window.addEventListener('storage', event => {
       if (event.key !== themeKey && event.key !== null) return;
-      choice = event.newValue;
+      lastTheme = event.newValue;
+      if(applied || draft) return;
+      choice = lastTheme;
       changeTheme();
     });
     window.addEventListener('pageshow', applyTheme);
@@ -1438,51 +2021,443 @@
       }, 2000);
     }
 
-    function setupLocalTime() {
-      const clock = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit'
-      });
-      let tick;
-      function updateTime() {
-        clearTimeout(tick);
-        if (document.hidden) return;
-        const now = new Date();
-        select('time').dateTime = now.toISOString();
-        select('time').textContent = clock.format(now) + ' IST';
-        tick = setTimeout(updateTime, 60000 - Date.now() % 60000);
-      }
-      document.addEventListener('visibilitychange', updateTime);
-      updateTime();
-    }
-    setupLocalTime();
 
-    // Reuse the public profile links so the download stays in sync with the card.
-    save.addEventListener('click', () => {
-      // Fold these ASCII fields to keep physical lines within 75 bytes.
-      const vcard = [
-        'BEGIN:VCARD',
-        'VERSION:3.0',
-        'N:Rabadiya;Meet;;;',
-        'FN:' + select('#name').textContent,
-        'TITLE:' + select('.role').textContent,
-        'TEL;TYPE=CELL:+916355692613',
-        'EMAIL;TYPE=INTERNET:' + select('#email').href.slice(7),
-        'ADR:;;;Gandhinagar;Gujarat;;India',
-        'URL:' + select('.portfolio').href,
-        'X-SOCIALPROFILE;TYPE=github:' + select('#github').href,
-        'X-SOCIALPROFILE;TYPE=linkedin:' + select('#linkedin').href,
-        'END:VCARD', ''
-      ].map(line => line.replace(/(.{74})(?=.)/g, '$1\r\n ')).join('\r\n');
-      const file = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(file);
-      link.download = 'Meet-Rabadiya.vcf';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      rippleBackground();
-      announce('vCard ready', save);
+    let tick;
+    updateTime = () => {
+      clearTimeout(tick);
+      if (document.hidden) return;
+      const now=new Date(), node=select('time'), zone=profile().zone;
+      if(!zone) { node.textContent=''; return; }
+      node.dateTime=now.toISOString();
+      try {
+        const india=zone===defaults.zone;
+        const fmt=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',minute:'2-digit',
+          timeZoneName:india?undefined:'short'});
+        node.textContent=fmt.format(now)+(india?' IST':'');
+      } catch { node.textContent='Invalid timezone'; }
+      tick=setTimeout(updateTime,60000-Date.now()%60000);
+    };
+    document.addEventListener('visibilitychange',updateTime);
+    updateTime();
+
+    // Construct fields only when the editor opens. All visitor text goes through
+    // DOM properties. The template strings below contain fixed schema labels only.
+    const fields=select('#fields'), editStatus=select('#edit-status');
+    let tab=0, pendingUploads=0, busy=false, generation=0;
+    const previewTimers = new Map();
+    function stopPreviews() {
+      previewTimers.forEach(timer=>clearTimeout(timer));
+      previewTimers.clear();
+    }
+    const sections=['Profile','Skills','Links','Style','Media'];
+    function input(key,label,type='text',hint='') {
+      const id=key.split('.').at(-1);
+      const attr='data-field="'+key+'"';
+      if(type==='checkbox') return '<label class="check-field"><input type="checkbox" '+attr+'>'+label+'</label>';
+      if(type==='range') return '<label><span>'+label+'<output></output></span><input '+attr+' type="range" min="'+ranges[key][0]+'" max="'+ranges[key][1]+'" step="'+(key==='blur'||key==='zoom' ? 0.1 : 1)+'"></label>';
+      if(type==='select') return '<label>'+label+'<select '+attr+'>'+choices[key].map(v=>'<option value="'+v+'">'+(v||'No status')+'</option>').join('')+'</select></label>';
+      return '<label>'+label+'<input '+attr+' type="'+type+'" maxlength="'+(key.includes('.')&&id==='name'?32:limits[id]||2048)+'" placeholder="'+hint+'" '+(key==='zone'?'list="zones"':'')+'></label>';
+    }
+    function fieldValue(key) { return key.split('.').reduce((v,k)=>v[k],draft); }
+    function assign(key,value) {
+      const path=key.split('.'), last=path.pop();
+      path.reduce((v,k)=>v[k],draft)[last]=value;
+    }
+    const pair=(a,b)=>'<div class="duo">'+a+b+'</div>';
+    const hint=text=>'<p class="hint">'+text+'</p>';
+    const button=(op,label,title=label)=>'<button type="button" data-op="'+op+'" aria-label="'+title+'">'+label+'</button>';
+    function fileField(key,label) {
+      const kind=key.split('.').at(-1);
+      const attached=fieldValue(key).startsWith('data:');
+      return '<div class="edit-block">'+input(key,label+' URL','url','https://…')+
+        '<div class="edit-row"><label class="upload">'+(attached?'Replace ':'Upload ')+label.toLowerCase()+
+        '<input class="visually-hidden" type="file" data-file="'+key+'" accept="'+formats[types[kind]].join(',')+'"></label>'+
+        button('remove-file:'+key,'Clear','Clear '+label)+'</div>'+
+        hint((attached?'Local file attached · ':'')+maxMB[kind]+' MB max · '+formats[types[kind]].map(v=>v.split('/')[1].toUpperCase()).join(', '))+'</div>';
+    }
+    function listFields(kind) {
+      const skills=kind==='skills', label=skills?'Skill':'Link';
+      return draft[kind].map((row,i)=>{
+        const key=kind+'.'+i;
+        return '<div class="edit-block"><div class="edit-row">'+input(key+'.name',label+' '+(i+1))+
+          button('up:'+key,'↑','Move '+label+' '+(i+1)+' up')+button('down:'+key,'↓','Move '+label+' '+(i+1)+' down')+
+          button('remove:'+key,'×','Remove '+label+' '+(i+1))+'</div>'+
+          (skills?'<details'+(row.icon?' open':'')+'><summary>Custom icon</summary>'+fileField(key+'.icon','Icon')+'</details>':input(key+'.url','Link URL','url','https://…'))+'</div>';
+      }).join('')+button('add:'+kind,'+ Add '+label.toLowerCase());
+    }
+    const panels=[
+      ()=>hint(applied?'Editing a local copy. Apply to preview outside the editor, then use Save Card to keep it.':'Start your own card. Personal fields are blank for privacy. Apply, then choose Save My Card to keep it.')+
+        input('name','Full name','text','Your name')+pair(input('short','Short name'),input('initials','Initials'))+
+        input('mark','Wordmark','text','Defaults to short name or initials')+
+        input('title','Professional title')+input('designation','Designation')+
+        '<h3>Portrait</h3>'+fileField('photo','Photo')+input('zoom','Zoom','range')+
+        pair(input('x','Horizontal','range'),input('y','Vertical','range'))+
+        '<h3>Location & time</h3>'+pair(input('city','City'),input('region','State / region'))+
+        input('country','Country')+input('zone','Timezone','text','e.g. Europe/London')+'<datalist id="zones"></datalist>'+
+        '<h3>Badge</h3>'+input('org','Organisation')+input('badge','Badge text')+input('status','Availability','select'),
+      ()=>'<h3>Technical skills</h3>'+hint('Add up to nine skills. Recognised names use local brand icons. Other skills show their initials.')+listFields('skills'),
+      ()=>'<h3>Contact details</h3>'+input('email','Email','email')+input('phone','Phone for vCard','tel')+
+        input('github','GitHub username or profile URL')+input('activity','Show GitHub activity','checkbox')+
+        hint('Showing activity sends your username to the public contributions service.')+
+        input('linkedin','LinkedIn URL','url','https://…')+input('portfolio','Portfolio URL','url','https://…')+
+        fileField('resume','Resume')+hint('Use a public PDF or shared Google Drive file link.')+
+        '<h3>Additional social links</h3>'+listFields('socials'),
+      ()=>'<h3>Appearance</h3>'+input('theme','Theme','select')+input('accent','Accent colour','color')+
+        input('intro','Play introduction','checkbox')+hint('Reduced motion always takes priority.')+
+        '<h3>Background treatment</h3>'+input('opacity','Opacity (%)','range')+input('brightness','Brightness (%)','range')+
+        input('blur','Blur (px)','range')+input('overlay','Overlay intensity (%)','range'),
+      ()=>hint('Local files stay on your device. Public HTTPS or Drive links depend on the host allowing playback. Upload a file if a link fails.')+
+        '<h3>Background</h3>'+fileField('background','Background image')+fileField('video','Video')+
+        '<h3>Music</h3>'+fileField('audio','Music')+input('playing','Play music when allowed','checkbox')+
+        input('volume','Volume (%)','range')
+    ];
+    function showPanel(index,focusKey) {
+      tab=index;
+      const top=focusKey?fields.scrollTop:0;
+      select('#sections').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+      fields.innerHTML='<section class="field-set">'+panels[tab]()+'</section>';
+      for(const node of fields.querySelectorAll('[data-field]')) {
+        const value=fieldValue(node.dataset.field);
+        if(node.type==='checkbox') node.checked=value;
+        else node.value=typeof value==='string' && value.startsWith('data:')?'':value;
+        if(node.type==='range') node.closest('label').querySelector('output').value=value;
+      }
+      if (tab===0 && Intl.supportedValuesOf) {
+        select('#zones').append(...['UTC',...Intl.supportedValuesOf('timeZone')].map(t=>new Option(t,t)));
+      }
+      fields.scrollTop=top;
+      if(focusKey) fields.querySelector('[data-field="'+focusKey+'"]')?.focus();
+    }
+    function edit(start) {
+      interruptMovement(); resetTilt(); generation++;
+      draft=start || (applied?clone(applied):fresh());
+      editor.classList.remove('peek'); select('#preview').textContent='Preview';
+      editStatus.textContent='';
+      root.classList.add('editing');
+      select('#sections').replaceChildren(...sections.map((label,i)=>{
+        const b=make('button','',label); b.type='button'; b.dataset.section=i; return b;
+      }));
+      showPanel(0);
+      editor.showModal();
+      window.scrollTo(0,0);
+      paintProfile(draft);
+      if(innerWidth>850) fields.querySelector('input').focus();
+    }
+    function closeEditor(apply) {
+      if(apply && pendingUploads) { editStatus.textContent='Wait for uploads to finish.'; return; }
+      if(apply) {
+        try { applied=validate(draft); }
+        catch(e) { editStatus.textContent=e.message; return; }
+      }
+      stopPreviews(); generation++; draft=null;
+      editor.close(); editor.classList.remove('peek'); stage.style.removeProperty('--preview-scale'); root.classList.remove('editing');
+      paintProfile(profile());
+      window.dispatchEvent(new Event('resize'));
+      if (apply) announce('Applied · Save Card to keep changes');
+    }
+    select('#edit').addEventListener('click',()=>edit());
+    editor.addEventListener('cancel',event=>{event.preventDefault();closeEditor(false);});
+    function fitPreview() {
+      if (!editor.classList.contains('peek')) return;
+      const scale=Math.max(.55,Math.min(1,(innerHeight-96)/stage.offsetHeight));
+      stage.style.setProperty('--preview-scale',scale);
+    }
+    window.addEventListener('resize',fitPreview);
+    select('#preview').addEventListener('click',event=>{
+      const peek=editor.classList.toggle('peek');
+      fitPreview();
+      event.currentTarget.textContent=peek?'Edit':'Preview';
+      window.scrollTo(0,0);
+    });
+    editor.addEventListener('click',event=>{
+      const button=event.target.closest('button');
+      if(!button) return;
+      if(button.dataset.section!==undefined) return showPanel(+button.dataset.section);
+      if(!button.dataset.op) return;
+      const [op,key]=button.dataset.op.split(':');
+      if(op==='apply'||op==='cancel') return closeEditor(op==='apply');
+      if(op==='clear') {
+        if (!confirm('Clear this draft and start a blank card? Your saved card stays intact.')) return;
+        stopPreviews(); generation++; draft=fresh(); showPanel(0); paintProfile(draft); editStatus.textContent=''; return;
+      }
+      const [group,idx]=key.split('.'), rows=draft[group], i=Number(idx);
+      if(pendingUploads) { editStatus.textContent='Wait for the upload to finish.'; return; }
+      editStatus.textContent='';
+      let focus=key;
+      if(op==='remove-file') assign(key,'');
+      else {
+        if(op==='add') {
+          if(rows.length>=(group==='skills'?9:5)) {editStatus.textContent='Maximum reached.'; return;}
+          rows.push(group==='skills'?{name:'',icon:''}:{name:'',url:''});
+          focus=group+'.'+(rows.length-1)+'.name';
+        } else if(op==='remove') {
+          rows.splice(i,1); focus=group+'.'+Math.max(0,i-1)+'.name';
+        } else {
+          const to=i+(op==='up'?-1:1);
+          if(to<0 || to>=rows.length) return;
+          [rows[i],rows[to]]=[rows[to],rows[i]];
+          focus=group+'.'+to+'.name';
+        }
+      }
+      showPanel(tab,focus); paintProfile(draft,group);
+    });
+    fields.addEventListener('input',event=>{
+      const node=event.target,key=node.dataset.field;
+      if(!key) return;
+      const group=key.split('.')[0];
+      let value=node.type==='checkbox'?node.checked:node.type==='range'?node.valueAsNumber:node.value;
+      if(node.type==='range') node.closest('label').querySelector('output').value=value;
+      editStatus.textContent='';
+      if(typeof value==='string' && /^data:/i.test(value.trim())) {
+        node.value=''; value=''; editStatus.textContent='Use the file upload for embedded media.';
+      }
+      assign(key,value);
+      if(key==='github' && value && !githubUser(value)) editStatus.textContent='Enter a valid GitHub username or profile URL.';
+      if(node.type==='url' && value && !web(value)) editStatus.textContent='Use an HTTPS URL.';
+      if(node.type==='url') {
+        clearTimeout(previewTimers.get(group));
+        previewTimers.set(group,setTimeout(()=>{
+          previewTimers.delete(group);
+          if(draft) paintProfile(draft,group);
+        },420));
+      } else paintProfile(draft,group);
+    });
+    const readData=file=>new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(reader.error); reader.readAsDataURL(file);
+    });
+    fields.addEventListener('change',async event=>{
+      const key=event.target.dataset.file, file=event.target.files?.[0];
+      if(!key||!file) return;
+      const kind=key.split('.').at(-1), identity=generation, page=tab;
+      pendingUploads++;
+      try {
+        if(!formats[types[kind]].includes(file.type) || file.size>maxMB[kind]*1048576) error('Check the file type and size limit.');
+        const data=await readData(file);
+        checkData(data,kind);
+        if(types[kind]==='image') {
+          const img=new Image(); img.src=data;
+          await img.decode();
+          if(img.naturalWidth*img.naturalHeight>32000000) error('Choose an image under 32 megapixels.');
+        }
+        if(identity!==generation) return;
+        assign(key,data); paintProfile(draft,key.split('.')[0]);
+        if(tab===page) showPanel(tab,key);
+        editStatus.textContent='File attached on this device.';
+      } catch(e) { if(identity===generation) editStatus.textContent=e.message; }
+      finally { pendingUploads--; }
+    });
+
+    // Browser-only, portable downloads. The HTML edition is a static print of
+    // the same PNG plus working links. No editor, runtime or account required.
+    const commands=[
+      ['save','Save My Card','M5 3h12l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8'],
+      ['contact','Download Contact','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'],
+      ['png','Download Card','M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8h1'],
+      ['html','Download HTML','m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18'],
+      ['export','Export Configuration','M8 4H4v16h4M16 4h4v16h-4M10 12h4'],
+      ['import','Import Configuration','M12 16V4M7 9l5-5 5 5M4 16v5h16v-5'],
+      ['default','Reset to Default','M4 11a8 8 0 1 1 2 7M4 4v7h7']
+    ];
+    function openOptions() {
+      const list=select('#commands');
+      if(!list.childElementCount) {
+        for (const [key,label,path] of commands) {
+          const b=make('button'); b.type='button'; b.dataset.command=key;
+          b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+          b.append(label); list.append(b);
+        }
+      }
+      select('#menu-info').textContent=applied && saved!==applied?'Your changes are applied. Save My Card keeps them in this browser.':'Your data stays on this device. Downloads may include personal details.';
+      options.showModal();
+      const box=save.getBoundingClientRect();
+      options.style.margin='0';
+      options.style.left=Math.min(Math.max(10,box.right-options.offsetWidth),innerWidth-options.offsetWidth-10)+'px';
+      options.style.top=Math.max(10,Math.min(innerHeight-options.offsetHeight-10,box.top-options.offsetHeight-8))+'px';
+    }
+    save.setAttribute('aria-label','Save Card');
+    save.setAttribute('aria-haspopup','dialog');
+    save.addEventListener('click',openOptions);
+    options.addEventListener('cancel',e=>{ if(busy)e.preventDefault(); });
+    options.addEventListener('click',event=>{
+      if(event.target===options && !busy) {
+        const r=options.getBoundingClientRect();
+        if(event.clientX<r.x||event.clientX>r.right||event.clientY<r.y||event.clientY>r.bottom) options.close();
+      }
+    });
+    function vCard(p) {
+      const esc=str=>str.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+      const parts=cardName(p).split(/\s+/), family=parts.length>1?parts.pop():'';
+      const lines=['BEGIN:VCARD','VERSION:3.0','N:'+esc(family)+';'+esc(parts.join(' '))+';;;','FN:'+esc(cardName(p))];
+      const add=(key,v)=>{ if(v) lines.push(key+':'+esc(v)); };
+      add('NICKNAME',p.short); add('TITLE',fullRole(p)); add('ORG',p.org);
+      add('EMAIL;TYPE=INTERNET',p.email); add('TEL;TYPE=CELL',p.phone);
+      if(p.city||p.region||p.country) lines.push('ADR:;;;'+esc(p.city)+';'+esc(p.region)+';;'+esc(p.country));
+      add('URL',p.portfolio); add('X-SOCIALPROFILE;TYPE=github',socialGithub(p));
+      add('X-SOCIALPROFILE;TYPE=linkedin',p.linkedin);
+      for(const row of p.socials) add('URL',row.url);
+      lines.push('END:VCARD','');
+      const enc=new TextEncoder();
+      return lines.map(line=>{
+        let count=0, result='';
+        for (const ch of line) {
+          const n=enc.encode(ch).length;
+          if(count+n>75) { result+='\r\n '; count=1; }
+          result+=ch; count+=n;
+        }
+        return result;
+      }).join('\r\n');
+    }
+    function download(blob,ext) {
+      const a=make('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=(cardName(profile()).replace(/[^\p{L}\p{N}._-]+/gu,'-')||'card')+'.'+ext;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }
+    async function localData(url) {
+      const res=await fetch(url,{signal:AbortSignal.timeout(10000)});
+      if(!res.ok) error('An export asset is unavailable.');
+      return readData(await res.blob());
+    }
+    async function cardPNG() {
+      await document.fonts.ready;
+      const width=card.offsetWidth,height=card.offsetHeight;
+      const copy=card.cloneNode(true);
+      copy.querySelectorAll('.grip,#edit,.day-night,#music,audio,script,#save,#move-help,[hidden]').forEach(n=>n.remove());
+      copy.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));
+      copy.querySelectorAll('.selected').forEach(r=>r.classList.remove('selected'));
+      const originalImages=[...card.querySelectorAll('img')];
+      await Promise.all([...copy.querySelectorAll('img')].map(async (img,i)=>{
+        const src=originalImages[i].currentSrc || originalImages[i].src;
+        img.removeAttribute('srcset'); img.removeAttribute('sizes');
+        if(src.startsWith('data:')) return;
+        if(new URL(src).origin===location.origin) img.src=await localData(src);
+        else {
+          // Remote images must opt into canvas reads. Never send them to a proxy.
+          const safe=new Image(); safe.crossOrigin='anonymous'; safe.referrerPolicy='no-referrer'; safe.src=src;
+          try {
+            await Promise.race([safe.decode(),new Promise((_,reject)=>setTimeout(reject,8000))]);
+            const canvas=make('canvas'); const ratio=Math.min(1,1200/Math.max(safe.width,safe.height));
+            canvas.width=safe.width*ratio; canvas.height=safe.height*ratio;
+            canvas.getContext('2d').drawImage(safe,0,0,canvas.width,canvas.height); img.src=canvas.toDataURL();
+          } catch { error('Remote image blocks export. Upload a local photo or icon instead.'); }
+        }
+      }));
+      let css=select('style').textContent.replace(/url\("assets\/images\/showreel-poster.webp"\)/g,'none')
+        .replaceAll(':root','.export-root');
+      const fonts=[...css.matchAll(/url\((assets\/fonts\/[^)]+)\)/g)];
+      await Promise.all(fonts.map(async ([token,url])=>{
+        const data=await localData(url);
+        css=css.replace(token,'url('+data+')');
+      }));
+      const wrap=make('div','export-root'+(applied?' custom':''));
+      wrap.dataset.theme=root.dataset.theme;
+      const style=make('style');
+      style.textContent=css+'\n.export-root{color:var(--ink);font:400 1rem/1.55 var(--font-sans)}.export-root .card{box-shadow:none;transform:none!important;rotate:none!important}.card::before{display:none}*{animation:none!important;transition:none!important}';
+      wrap.append(style,copy);
+      const markup=new XMLSerializer().serializeToString(wrap);
+      const image=new Image();
+      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>');
+      await image.decode();
+      const canvas=make('canvas'), scale=Math.min(3,7600/height);
+      canvas.width=width*scale; canvas.height=height*scale;
+      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+      return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG unavailable.'))));
+    }
+    async function standalone(p,png) {
+      const doc=document.implementation.createHTMLDocument(cardName(p));
+      doc.documentElement.lang='en';
+      const viewport=make('meta'); viewport.name='viewport'; viewport.content='width=device-width, initial-scale=1';
+      doc.head.append(viewport);
+      const styles='body{font:16px system-ui;background:'+tokens.getPropertyValue('--page')+';color:'+tokens.getPropertyValue('--ink')+';margin:3vh auto;text-align:center;padding:12px}img{width:min(100%,474px);display:block;margin:0 auto 20px}a{color:inherit;display:inline-block;padding:10px}';
+      const image=make('img'); image.alt=[p.name,fullRole(p),p.skills.map(s=>s.name).join(', ')].join(' · ');
+      image.src=await readData(png); doc.body.append(image);
+      const add=(label,url,name)=>{
+        if(!url) return;
+        const a=make('a','',label); a.href=url; a.rel='noreferrer';
+        if(name) a.download=name;
+        doc.body.append(a);
+      };
+      add('Download contact','data:text/vcard;charset=utf-8,'+encodeURIComponent(vCard(p)),'contact.vcf');
+      const pdf=p===defaults?await localData(p.resume):source(p.resume,'resume');
+      add('Resume',pdf,pdf.startsWith('data:')?'resume.pdf':'');
+      add('Portfolio',web(p.portfolio)); add('GitHub',socialGithub(p)); add('LinkedIn',web(p.linkedin));
+      p.socials.forEach(row=>add(row.name,web(row.url)));
+      return new Blob(['<!doctype html>\n',doc.documentElement.outerHTML.replace('</head>','<sty'+'le>'+styles+'</sty'+'le></head>')],{type:'text/html;charset=utf-8'});
+    }
+    async function restoreDefault() {
+      if(!confirm('Delete your saved card on this device and return to the original profile?')) return false;
+      await dbAction('delete');
+      try {localStorage.removeItem(studioKey); localStorage.removeItem(studioKey+'.music'); localStorage.removeItem(studioKey+'.theme');} catch {}
+      saved=applied=null; paintProfile(defaults); window.dispatchEvent(new Event('resize')); return true;
+    }
+    options.addEventListener('click',async event=>{
+      const cmd=event.target.closest('button')?.dataset.command;
+      if (!cmd || busy) return;
+      if (cmd==='close') return options.close();
+      if (cmd==='import') { options.close(); select('#import-file').click(); return; }
+      busy=true;
+      const p=profile(), info=select('#menu-info');
+      let message='Download ready';
+      info.textContent='Preparing…';
+      try {
+        if(cmd==='save') {
+          if(!applied) { options.close(); edit(); return; }
+          const value=validate(applied);
+          // Probe preferences first so disabled storage cannot silently replace a saved profile.
+          localStorage.setItem(studioKey+'.probe','1');
+          localStorage.removeItem(studioKey+'.probe');
+          await dbAction('put',value);
+          try {
+            localStorage.removeItem(studioKey+'.theme');
+            localStorage.removeItem(studioKey+'.music');
+            localStorage.setItem(studioKey,'1');
+          } catch { error('Browser storage is restricted. Export JSON to keep a copy.'); }
+          saved=applied=value;
+          message='Saved on this device';
+        } else if(cmd==='contact') download(new Blob([vCard(p)],{type:'text/vcard;charset=utf-8'}),'vcf');
+        else if(cmd==='export') {
+          const config={format:'profile-card',version:1,profile:applied};
+          if(!applied) {
+            config.preset='original';
+            config.profile={...defaults};
+            for (const key of ['resume','photo','video','background','audio']) {
+              config.profile[key]=new URL(defaults[key],location.href).href;
+            }
+          }
+          download(new Blob([JSON.stringify(config)],{type:'application/json'}),'json');
+        } else if(cmd==='default') {
+          if(!await restoreDefault()) { info.textContent='Reset cancelled.'; return; }
+          message='Original card restored';
+        } else {
+          const png=await cardPNG();
+          if(cmd==='html') download(await standalone(p,png),'html');
+          else download(png,'png');
+        }
+        options.close(); rippleBackground(); announce(message,save);
+      } catch(e) {
+        info.textContent=cmd==='save'||cmd==='default'?'Local storage unavailable or full. Export your configuration instead.':
+          (e.message||'Export failed. Try local media and a current browser.');
+      } finally { busy=false; }
+    });
+    select('#import-file').addEventListener('change',async event=>{
+      const file=event.target.files?.[0]; event.target.value='';
+      if(!file) return;
+      try {
+        if(file.size>100*1048576) error('Configuration too large.');
+        const data=JSON.parse(await file.text());
+        if(data?.format!=='profile-card'||data.version!==1||!Object.hasOwn(data,'profile')) error('Invalid format.');
+        if(data.preset==='original' && data.profile?.name===defaults.name && data.profile?.email===defaults.email) {
+          if(confirm('Show the original card? Your saved profile will remain on this device.')) {
+            applied=null; paintProfile(defaults);
+          }
+          return;
+        }
+        const imported=validate(data.profile);
+        if(!confirm('Preview this profile? Public media and GitHub links may request data from their hosts.')) return;
+        edit(imported);
+      } catch { openOptions(); select('#menu-info').textContent='Unable to import. Choose a valid card configuration under 100 MB.'; }
     });
 
     // A browser blocking playback must not overwrite the listener's preference.
@@ -1490,7 +2465,7 @@
       const track = select('#track');
       const button = select('#music');
       const key = 'meetrabadiya.music';
-      const level = .22;
+      let level = defaults.volume/100;
       let enabled = true, fadeFrame, position = 0, attempt = 0;
       let unlockEvents;
       try {
@@ -1499,7 +2474,10 @@
         if (Number.isFinite(last?.position)) position = last.position;
       } catch {}
 
+      let defaultEnabled=enabled;
       function remember() {
+        if(draft || applied) return;
+        defaultEnabled=enabled;
         try {
           localStorage.setItem(key, JSON.stringify({enabled, position:position || track.currentTime}));
         } catch {}
@@ -1507,7 +2485,7 @@
       function display(playing) {
         button.setAttribute('aria-pressed', String(playing));
         const action = position || track.currentTime ? 'Resume' : 'Play';
-        button.dataset.tip = (playing ? 'Pause' : action) + ' Clear Intent';
+        button.dataset.tip = (playing ? 'Pause' : action) + (profile()===defaults?' Clear Intent':' music');
       }
       function fade(target) {
         cancelAnimationFrame(fadeFrame);
@@ -1527,7 +2505,8 @@
         cancelAnimationFrame(fadeFrame);
         display(false);
         button.dataset.tip = 'Music unavailable';
-        if (enabled && !document.querySelector('.intro-layer')) announce('Music unavailable');
+        if(profile()!==defaults) mediaError('Music');
+        else if (enabled && !document.querySelector('.intro-layer')) announce('Music unavailable');
       }
       track.addEventListener('loadedmetadata', () => {
         if (position > 0 && position < track.duration) track.currentTime = position;
@@ -1553,7 +2532,7 @@
         document.addEventListener('keydown', unlock, options);
       }
       async function start(manual = false) {
-        if (!enabled || document.hidden) return;
+        if (!enabled || !track.hasAttribute('src') || document.hidden) return;
         unlockEvents?.abort();
         cancelAnimationFrame(fadeFrame);
         const current = ++attempt;
@@ -1578,6 +2557,10 @@
       button.addEventListener('click', () => {
         // When autoplay was blocked, the first press explicitly starts music.
         enabled = !enabled || track.paused;
+        if (applied) {
+          applied.playing=enabled;
+          if(applied===saved) { try {localStorage.setItem(studioKey+'.music',String(enabled));} catch {} }
+        }
         remember();
         if (enabled) start(true);
         else {
@@ -1603,11 +2586,37 @@
           if (!enabled) track.pause();
         } else if (track.paused) start();
       });
+
+      let lastSource=defaults.audio;
+      updateMusic=p=>{
+        const url=p===defaults ? defaults.audio:source(p.audio,'audio');
+        const changed=url!==lastSource;
+        const wanted=p===defaults?defaultEnabled:p.playing;
+        level=p.volume/100;
+        if (changed) {
+          ++attempt; unlockEvents?.abort(); cancelAnimationFrame(fadeFrame);
+          track.pause(); track.removeAttribute('src'); position=0;
+          if (url) track.src=url;
+          track.load(); lastSource=url;
+          button.setAttribute('aria-label',p===defaults?'Music, Clear Intent':'Background music');
+          display(false);
+        }
+        button.hidden=!url;
+        if (!changed && wanted===enabled) {
+          if (!track.paused) track.volume=level;
+          return;
+        }
+        enabled=wanted;
+        if (!enabled || !url) {
+          ++attempt; unlockEvents?.abort(); cancelAnimationFrame(fadeFrame);
+          track.pause(); display(false);
+        } else start();
+      };
       display(false);
       button.hidden = false;
-      start();
+      if (profile()===defaults) start();
+      else updateMusic(profile());
     }
-    setupMusic();
 
     function setupAmbient() {
       // Static artwork moves in layers. No continuous rendering loop while idle.
@@ -1632,7 +2641,7 @@
       const dayInfo = select('#day-info');
       const dayFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
       const monthFormat = new Intl.DateTimeFormat('en-US', {month:'short', timeZone:'UTC'});
-      const {dayMs, days} = activity;
+      const {dayMs} = activity;
       let calendar, selectedDay, activeCell, savedDate, offset;
 
       function renderCalendar(days) {
@@ -1687,6 +2696,7 @@
       }
 
       function inspectDay(index, visible = true) {
+        if(!calendar) return;
         selectedDay = Math.max(0, Math.min(calendar.length - 1, index));
         const {date, count} = calendar[selectedDay];
         const when = dayFormat.format(Date.parse(date));
@@ -1700,6 +2710,7 @@
         activeCell.classList.toggle('selected', visible);
       }
       function pointDay(event) {
+        if(!calendar) return;
         let index = event.target.dataset.index;
         if (index === undefined) {
           // Include the gaps in the hit area on small touch screens.
@@ -1777,19 +2788,60 @@
         renderCalendar(value);
       }
 
-      displayDays(days.cached ?? snapshot.map(([count, level], i) => ({
-        date: new Date(activity.snapshotStart + i * dayMs).toISOString().slice(0,10), count, level
-      })));
-      if (days.initial) days.initial.then(displayDays);
-      else if (!days.cached || days.stale) displayDays();
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) days.refresh()?.then(displayDays);
-      });
+
+      let feed, controller, timer, handle;
+      function refreshFeed() {
+        const current=feed;
+        if(!current) return;
+        const task=current.refresh();
+        if (!task) return;
+        task.then(value=>{
+          if(feed!==current) return;
+          if(value || calendar) {
+            displayDays(value);
+            select('.calendar').hidden=false;
+          } else select('#year-total').textContent='Activity unavailable';
+        });
+      }
+      renderActivity=p=>{
+        const user=githubUser(p.github);
+        const cover=select('.cover'), total=select('#year-total');
+        const visible=p.activity && !!user;
+        cover.setAttribute('aria-label',visible ? 'GitHub activity for '+user : 'Profile controls');
+        cover.classList.toggle('plain-cover',!visible);
+        for(const el of cover.querySelectorAll('.activity-summary,.calendar,.activity-footer')) el.hidden=!visible;
+        const next=visible?user.toLowerCase():'';
+        if (next===handle && calendar) return;
+        handle=next;
+        clearTimeout(timer); controller?.abort(); feed=null;
+        activeCell=calendar=null; selectedDay=0; savedDate='';
+        svg.replaceChildren(); labels.replaceChildren(); dayInfo.hidden=true; legend.hidden=false;
+        total.removeAttribute('aria-label'); total.removeAttribute('title'); total.textContent='';
+        if (!visible) return;
+        const builtin=p===defaults;
+        select('.calendar').hidden=true;
+        total.textContent='Loading activity…';
+        const start=()=>{
+          controller=new AbortController();
+          feed=activity.create(user,controller.signal);
+          if(feed.cached || builtin) {
+            displayDays(feed.cached ?? snapshot.map(([count,level],i)=>({
+              date:new Date(activity.snapshotStart+i*dayMs).toISOString().slice(0,10), count, level
+            })));
+            select('.calendar').hidden=false;
+          }
+          if (feed.stale) {
+            if(calendar) displayDays();
+            else total.textContent='Activity unavailable';
+          }
+          refreshFeed();
+        };
+        if (editor.open) timer=setTimeout(start,550);
+        else start();
+      };
+      renderActivity(profile());
+      document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshFeed(); });
     }
-    // The cover is hidden during the opening. Give the intro its first frame
-    // before constructing the calendar, without delaying the network request.
-    if (root.classList.contains('intro-pending')) requestAnimationFrame(setupActivity);
-    else setupActivity();
 
     const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
     let frame = 0, targetX = 0, targetY = 0, x = 0, y = 0, strength = 0, over = 0;
@@ -2041,8 +3093,8 @@
       };
       let active;
       function configureReplay() {
-        replay.disabled = !supported || reduced.matches;
-        replay.setAttribute('aria-label', replay.disabled ? 'RMDU' : 'RMDU, replay introduction');
+        replay.disabled = !supported || reduced.matches || !profile().intro;
+        replay.setAttribute('aria-label', brand.textContent + (replay.disabled?'':', replay introduction'));
         replay.title = replay.disabled ? '' : 'Replay introduction';
       }
 
@@ -2078,6 +3130,14 @@
         // every frame. Their spacing contracts to the card's original tracking.
         function lettering(line, start, isBrand) {
           const text = line.textContent;
+          if (profile()!==defaults) {
+            const width=line.getBoundingClientRect().width;
+            if(width>innerWidth*.84) line.style.fontSize=parseFloat(getComputedStyle(line).fontSize)*innerWidth*.84/width+'px';
+            if(text.length>20 || /[^\x00-\x7F]/.test(text)) {
+              animate(line,[{opacity:0},{opacity:1}],start,460);
+              return;
+            }
+          }
           line.textContent = '';
           const middle = (text.length - 1) / 2;
           [...text].forEach((character, index) => {
@@ -2152,13 +3212,13 @@
             const item = document.createElement('div');
             item.className = 'intro-tech';
             stack.append(item);
-            const start = motion.stack + index * motion.technology;
-            const move = motion.move + (short ? index / 2 : index + 2) * motion.flightGap;
+            const start = motion.stack + index * Math.min(motion.technology,270/profile().skills.length);
+            const move = motion.move + (short ? index / 2 : index + 2) * Math.min(motion.flightGap, 360/(profile().skills.length+1));
             const icon = copy(skill.querySelector('img'),item,move);
             const label = copy(skill.querySelector('span'),item,move);
             // The group handles the reveal independently of the flight transforms.
             animate(item, [{opacity:0,transform:'translateY(.7em)'},{opacity:1,transform:'none'}], start, 310);
-            animate(icon, [{transform:iconStart[index]},{transform:'none'}], start, 485, motion.settle);
+            animate(icon, [{transform:iconStart[index%3]},{transform:'none'}], start, 485, motion.settle);
             animate(label, [{opacity:0,transform:'translateY(.6em)'},{opacity:1,transform:'none'}], start+95, 320);
             animate(skill, [{opacity:0, transform:'scale(.86)'},{opacity:1,transform:'none'}],
               move + motion.flight * .68, motion.reveal, motion.settle);
@@ -2188,6 +3248,7 @@
             motion.details + 60, 540);
           ['.calendar','.activity-summary','.activity-footer','.day-night','#music','.availability','.role','.location','.actions','.links']
             .forEach((selector,i) => animate(select(selector),lift,motion.details + i*motion.detailGap,motion.reveal));
+          animate(select('#edit'),lift,motion.details+4*motion.detailGap,motion.reveal);
           animate(ambient,fade,motion.shell + 100,1000);
           animate(select('.backdrop'),fade,motion.details,900);
           const skip = layer.querySelector('.intro-skip');
@@ -2241,17 +3302,41 @@
         } catch { finish(); }
       }
 
+      refreshReplay=configureReplay;
       configureReplay();
       replay.addEventListener('click',playIntro);
       reduced.addEventListener('change',configureReplay);
-      if (showIntro) {
+      if (showIntro && profile().intro) {
         try { sessionStorage.setItem(introKey,'seen'); } catch {}
         if (reduced.matches && supported) {
           main.animate([{opacity:.85},{opacity:1}],{duration:140});
         } else playIntro();
       }
     }
-    setupIntro();
+    async function startCard() {
+      let message='';
+      if(restoring) {
+        try {
+          const data=await Promise.race([dbAction('get'),new Promise((_,reject)=>setTimeout(reject,2800))]);
+          if(data) {
+            saved=applied=validate(data);
+            const theme=localStorage.getItem(studioKey+'.theme');
+            if(theme==='light'||theme==='dark') applied.theme=theme;
+            const pref=localStorage.getItem(studioKey+'.music');
+            if(pref!==null) applied.playing=pref==='true';
+            paintProfile(applied);
+          }
+        } catch { message='Could not restore this device’s saved card.'; }
+      }
+      root.classList.remove('restoring');
+      setupMusic();
+      startFilm();
+      if (root.classList.contains('intro-pending')) requestAnimationFrame(setupActivity);
+      else setupActivity();
+      setupIntro();
+      if (message) announce(message);
+    }
+    startCard();
   </script>
 </body>
 </html>
