@@ -321,8 +321,56 @@
       transition: opacity var(--spring) var(--ease);
     }
     .footage video.show-frame { opacity: 1; }
+    /* Fit the frame inside the safe viewport. The blurred poster gives way
+       to a small frame sample once the film is playing. */
+    .film-edges { display: none; }
     @media (orientation: portrait) {
       .backdrop { --crop: 14% 50%; --reel-blur: .8px; }
+      .backdrop:has(video:not([data-src=""])) {
+        --crop: center;
+        height: 100vh;
+        height: 100dvh;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                 env(safe-area-inset-bottom) env(safe-area-inset-left);
+        display: grid;
+        grid-template: minmax(0,1fr) / minmax(0,1fr);
+        place-items: center;
+        container-type: size;
+      }
+      .footage:where(:has(video:not([data-src=""]))) {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: 100%;
+        background-size: contain;
+      }
+      .footage:has(video:not([data-src=""]))::before, .film-edges {
+        content: "";
+        position: absolute;
+        inset: -8%;
+        width: 116%;
+        height: 116%;
+        background: inherit;
+        background-size: cover;
+        filter: blur(18px);
+      }
+      .footage:has(.show-frame) .film-edges { display: block; object-fit: cover; }
+      .footage:has(.show-frame)::before, .footage:has(.show-frame)::after { display: none; }
+      .footage:has(video:not([data-src=""]))::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: inherit;
+      }
+      .footage video { position: relative; z-index: 1; object-fit: contain; }
+      /* Leave wide portrait viewports upright for readable titles. */
+      @container (max-aspect-ratio: 2/3) {
+        .footage.wide-film {
+          width: 100cqh;
+          height: 100cqw;
+          transform: rotate(90deg);
+        }
+      }
     }
     @media (max-width: 620px) {
       main { padding-block: 16px max(16px, env(safe-area-inset-bottom)); }
@@ -737,10 +785,34 @@
       aspect-ratio: 1;
       overflow: hidden;
       margin-top: calc(-1 * var(--overlap));
-      border: clamp(3px, 1vw, 4px) solid var(--surface);
       border-radius: 50%;
       background: var(--surface);
       box-shadow: 0 0 0 1px var(--line), 0 7px 16px -6px #08152c55, 0 2px 4px #08152c14;
+    }
+    .portrait-crop {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      border: clamp(3px, 1vw, 4px) solid transparent;
+      border-radius: inherit;
+    }
+    .portrait::before, .portrait::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 2px;
+      pointer-events: none;
+      border-radius: inherit;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      background: conic-gradient(from 22deg, #90243a, #f77a67 17%, #ffd3b5 23%,
+        #c83c4e 31%, #790d2b 55%, #dd4c54 71%, #ff997b 82%, #a1243a);
+    }
+    .portrait::after {
+      background: conic-gradient(transparent 0 76%, #fff2dbad 83%, transparent 91%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .portrait::after { animation: orbit 22s linear infinite; }
     }
     .portrait img {
       /* Frame the original 3:4 photograph without stretching or filtering it. */
@@ -781,6 +853,41 @@
       height: 1em;
       background: repeating-linear-gradient(#bac7d6, #8796ab 1px, #ced6e1 2px);
       opacity: .7;
+    }
+    .availability.commit {
+      --gold: #f3d59f;
+      position: relative;
+      overflow: hidden;
+      gap: .45em;
+      padding: 7px 11px;
+      color: #e1e7f1;
+      font: 400 clamp(.6875rem, 2.95vw, .75rem)/1.3 var(--font-mono);
+      letter-spacing: -.025em;
+      background: #102342;
+      border: 1px solid #c6a87a;
+      box-shadow: inset 0 1px #fff1cf1c, 0 2px 4px #0c1c3414;
+    }
+    [data-theme="dark"] .availability.commit { background:#081932; border-color:#b89b6d99; }
+    .commit svg { width:1.35em; height:1.35em; color:var(--gold); }
+    .commit strong { color:var(--gold); font:600 1.04em/1.25 var(--font-sans); letter-spacing:.005em; }
+    .commit strong::after { display:none; }
+    .commit .arrow { color:var(--gold); }
+    @media (max-width: 365px) {
+      .availability.commit { padding:6px 7px; gap:.32em; font-size:.625rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .availability.commit::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        pointer-events:none;
+        background:linear-gradient(110deg,transparent 32%,#ffeac11f 50%,transparent 68%);
+        animation:badge-sheen 13s ease-in-out infinite;
+      }
+    }
+    @keyframes badge-sheen {
+      0%, 84% { transform:translateX(-100%); }
+      96%, 100% { transform:translateX(100%); }
     }
     h1 {
       font: 700 clamp(1.1875rem, 5.75vw, 1.75rem)/1.15 var(--font-display);
@@ -1191,7 +1298,7 @@
       .activity-header { --control-size:26px }
     }
     .custom .backdrop::after { background:var(--page); opacity:var(--overlay,0) }
-    .custom .portrait { display:grid; place-items:center; background:var(--action); color:var(--on-action) }
+    .custom .portrait-crop { display:grid; place-items:center; background:var(--action) padding-box; color:var(--on-action) }
     .custom .portrait img { inset:0; width:100%; height:100%; object-fit:cover }
     .initials { font:700 clamp(1rem,5vw,1.45rem) var(--font-display); max-width:95%; overflow:hidden }
     .custom :is(.role,.location span,.availability,.availability strong,.links a,.skill,.skill span) {
@@ -1330,6 +1437,7 @@
     .custom .availability.long[data-status]::before { grid-column:1; grid-row:1 / span 2 }
     .custom .availability.long[data-status] > * { grid-column:2 }
     .custom .availability.long strong::after { display:none }
+    .custom .availability.commit { display:flex; align-items:center; justify-content:flex-start; }
     .custom .wordmark.long { font-size:clamp(.65rem,3.2cqi,.825rem) }
     .custom .wordmark.long span { text-align:start }
     [data-theme="dark"] .skill img.mono, [data-theme="dark"] .intro-tech img.mono { filter:invert(1) }
@@ -1341,7 +1449,7 @@
 </head>
 <body>
   <div class="backdrop" aria-hidden="true">
-    <div class="footage">
+    <div class="footage wide-film">
       <video autoplay muted loop playsinline preload="none" disablepictureinpicture
              poster="assets/images/showreel-poster.webp" data-src="assets/videos/showreel.mp4"></video>
     </div>
@@ -1423,13 +1531,16 @@
           <header>
             <div class="identity">
               <div class="portrait">
-                <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer"
-                     decoding="async" fetchpriority="high" src="assets/images/meet-original.webp"
-                     srcset="assets/images/meet-540.webp 540w, assets/images/meet-original.webp 1125w"
-                     sizes="clamp(195px, 57vw, 258px)">
+                <div class="portrait-crop">
+                  <img width="1125" height="1500" alt="Portrait of Meet Rabadiya wearing a navy blazer"
+                       decoding="async" fetchpriority="high" src="assets/images/meet-original.webp"
+                       srcset="assets/images/meet-540.webp 540w, assets/images/meet-original.webp 1125w"
+                       sizes="clamp(195px, 57vw, 258px)">
+                </div>
               </div>
-              <p class="availability">
-                <strong>AveFold</strong> <span>Future Engineer</span>
+              <p class="availability commit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5m10 0h5"/><circle cx="12" cy="12" r="5"/></svg>
+                <span>Next commit</span> <span class="arrow">→</span> <strong>AveFold</strong>
               </p>
             </div>
             <h1 id="name"><span data-flight="name">Meet Rabadiya</span></h1>
@@ -1539,14 +1650,15 @@
     // when scripts are unavailable. New profiles never inherit identity fields.
     const editor = select('#editor'), options = select('#options');
     const brand = select('.wordmark span'), heading = select('#name span');
-    const portrait = select('.portrait'), originalPhoto = portrait.firstElementChild.cloneNode();
+    const portrait = select('.portrait-crop'), originalPhoto = portrait.firstElementChild.cloneNode();
+    const commitIcon = select('.availability svg').cloneNode(true);
     const defaultPoster = select('video').poster;
     const defaults = Object.freeze({
       name:heading.textContent, short:heading.textContent.split(' ')[0], initials:'MR', mark:brand.textContent,
       title:select('.role').textContent, designation:'', photo:originalPhoto.getAttribute('src'),
       zoom:1, x:50, y:50, city:select('.location span').textContent.split(', ')[0], region:'Gujarat',
       country:select('.location span').textContent.split(', ')[1], zone:'Asia/Kolkata',
-      org:select('.availability strong').textContent, badge:select('.availability span').textContent, status:'',
+      org:select('.availability strong').textContent, badge:select('.availability span').textContent, commitBadge:true, status:'',
       skills:[...document.querySelectorAll('.skill span')].map(node=>({name:node.textContent,icon:''})),
       github:select('#github').pathname.slice(1), activity:true, email:select('#email').href.slice(7),
       phone:'+916355692613', linkedin:select('#linkedin').href, portfolio:select('.portfolio').href,
@@ -1559,7 +1671,7 @@
     const fresh = () => ({
       name:'', short:'', initials:'', mark:'', title:'', designation:'', photo:'', zoom:1,x:50,y:50,
       city:'', region:'', country:'', zone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      org:'', badge:'', status:'', skills:clone(defaults.skills), github:'', activity:true, email:'', phone:'',
+      org:'', badge:'', commitBadge:false, status:'', skills:clone(defaults.skills), github:'', activity:true, email:'', phone:'',
       linkedin:'', portfolio:'', resume:'', socials:[], theme:choice || 'system', accent:'#102342',
       video:'', background:'', opacity:75, blur:0, brightness:100, overlay:15,
       audio:'', playing:false, volume:22, intro:true
@@ -1623,6 +1735,7 @@
       const p = fresh();
       if (!candidate || typeof candidate!=='object' || Array.isArray(candidate)) error('Invalid profile.');
       for (const key of Object.keys(p)) {
+        if (key==='commitBadge' && !Object.hasOwn(candidate,key)) continue; // Earlier saved cards
         const v = candidate[key];
         if (typeof v!==typeof p[key]) error('Missing or invalid field: '+key);
         if (key==='skills' || key==='socials') {
@@ -1793,8 +1906,15 @@
       const badge=select('.availability');
       badge.replaceChildren();
       badge.classList.toggle('long',[p.org,p.badge,p.status].join('').length>28);
-      if (p.org) badge.append(make('strong','',p.org));
-      if (p.badge || p.status) badge.append(make('span','',[p.badge,p.status].filter(Boolean).join(' · ')));
+      const commit=p.commitBadge && p.org && p.badge;
+      badge.classList.toggle('commit',!!commit);
+      if (commit) {
+        badge.append(commitIcon.cloneNode(true),make('span','',p.badge),' ',make('span','arrow','→'),' ',make('strong','',p.org));
+        if(p.status) badge.append(make('span','',p.status));
+      } else {
+        if (p.org) badge.append(make('strong','',p.org));
+        if (p.badge || p.status) badge.append(make('span','',[p.badge,p.status].filter(Boolean).join(' · ')));
+      }
       if (p.status) badge.dataset.status=p.status; else delete badge.dataset.status;
       badge.hidden=!badge.childElementCount;
       refreshReplay?.();
@@ -1836,6 +1956,7 @@
       const src=original?p.video:source(p.video,'video'), poster=original?defaultPoster:source(p.background,'background');
       const video=select('video');
       if (video.dataset.src!==src) {
+        film.classList.toggle('wide-film',original);
         video.pause(); video.removeAttribute('src'); video.classList.remove('show-frame');
         video.dataset.src=src; video.load();
         updateVideo?.();
@@ -1873,7 +1994,7 @@
           card.style.setProperty('--sky','color-mix(in srgb,'+p.accent+' 46%,#061325)');
         }
       }
-      if (needs('name','short','initials','mark','title','designation','city','region','country','zone','org','badge','status','intro')) drawIdentity(p);
+      if (needs('name','short','initials','mark','title','designation','city','region','country','zone','org','badge','commitBadge','status','intro')) drawIdentity(p);
       if (needs('name','short','initials','photo','x','y','zoom')) drawPhoto(p);
       if (needs('skills')) drawSkills(p.skills);
       if (needs('name','email','github','linkedin','portfolio','resume','socials')) drawLinks(p);
@@ -1886,6 +2007,26 @@
     function setupShowreel() {
       if (navigator.connection?.saveData) return;
       const video = select('.footage video');
+      const upright = matchMedia('(orientation: portrait)');
+      const edges = make('canvas','film-edges');
+      edges.width=64;
+      edges.height=36;
+      video.before(edges);
+      const brush=edges.getContext('2d');
+      let edgeTimer;
+      // One decoder. Sample only the colours needed for the letterbox area.
+      function updateEdges() {
+        clearTimeout(edgeTimer);
+        if (!upright.matches || !brush || video.paused || !canPlay() || video.readyState<2) return;
+        brush.drawImage(video,0,0,edges.width,edges.height);
+        edgeTimer=setTimeout(updateEdges,250);
+      }
+      upright.addEventListener('change',updateEdges);
+      video.addEventListener('pause',()=>clearTimeout(edgeTimer));
+      video.addEventListener('loadedmetadata',()=>{
+        video.parentElement.classList.toggle('wide-film',video.videoWidth>video.videoHeight);
+        edges.height=Math.max(1,Math.min(128,Math.round(edges.width*video.videoHeight/video.videoWidth)));
+      });
       let inView = !('IntersectionObserver' in window);
 
       function canPlay() {
@@ -1910,6 +2051,7 @@
       video.addEventListener('playing', () => {
         if (!canPlay()) return video.pause();
         video.classList.add('show-frame');
+        updateEdges();
       });
       updateVideo=syncPlayback;
       video.addEventListener('error',()=>{ fallback(); if(video.dataset.src) mediaError('Video'); });
@@ -2094,7 +2236,8 @@
         pair(input('x','Horizontal','range'),input('y','Vertical','range'))+
         '<h3>Location & time</h3>'+pair(input('city','City'),input('region','State / region'))+
         input('country','Country')+input('zone','Timezone','text','e.g. Europe/London')+'<datalist id="zones"></datalist>'+
-        '<h3>Badge</h3>'+input('org','Organisation')+input('badge','Badge text')+input('status','Availability','select'),
+        '<h3>Badge</h3>'+input('org','Organisation')+input('badge','Badge text','text','e.g. Next commit')+
+        input('commitBadge','Show badge text → organisation with a Git icon','checkbox')+input('status','Availability','select'),
       ()=>'<h3>Technical skills</h3>'+hint('Add up to nine skills. Recognised names use local brand icons. Other skills show their initials.')+listFields('skills'),
       ()=>'<h3>Contact details</h3>'+input('email','Email','email')+input('phone','Phone for vCard','tel')+
         input('github','GitHub username or profile URL')+input('activity','Show GitHub activity','checkbox')+
